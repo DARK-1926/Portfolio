@@ -1,30 +1,22 @@
-# 3D portfolio website
+# Mohit Kumar — portfolio
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+Next.js 16 + React 19, react-three-fiber, framer-motion, Lenis.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/dark-1926s-projects/v0-3-d-portfolio-website)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/itzh3fTVbnO)
+## Run
+```
+npm install --legacy-peer-deps
+npm run dev        # http://localhost:3000
+```
 
-## Overview
+## What's inside
+- Hero: name marquee behind a cut-out portrait (`public/me-cut.png`, made with rembg).
+- Selected work: WebGL gallery (`components/v5/work-gallery.tsx`) with velocity-bent image planes;
+  click opens a case study with a Recruiter / Engineer toggle.
+- Experience as stacking cards, "smaller experiments" list with cursor image previews,
+  recognition counters, tech stack with simple-icons logo marquees, contact.
+- All text and numbers come from `lib/content.ts` (verified data). No phone, email or address.
+- Project posters for work without a live site: `scripts/posters.html` + `scripts/posters.cjs`.
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
-
-## Deployment
-
-Your project is live at:
-
-**[https://vercel.com/dark-1926s-projects/v0-3-d-portfolio-website](https://vercel.com/dark-1926s-projects/v0-3-d-portfolio-website)**
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/itzh3fTVbnO](https://v0.app/chat/itzh3fTVbnO)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+## Checks
+`node shots/shoot.cjs <tag>` screenshots 1440 and 390 widths in headless Chrome and reports
+console errors, horizontal overflow and privacy leaks.

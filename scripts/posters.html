@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+.p{position:relative;width:1440px;height:900px;display:none;overflow:hidden;font-family:Inter,sans-serif}
+.p.on{display:block}
+.dark{background:#0E0E10;color:#F1EEE8;--mut:#8A877F;--acc:#8EA2FF}
+.paper{background:#F3F0E8;color:#16161A;--mut:#6b6a66;--acc:#2340D0}
+.mono{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.top{position:absolute;left:72px;right:72px;top:56px;display:flex;justify-content:space-between}
+.serif{font-family:'Instrument Serif',serif;font-weight:400}
+.title{position:absolute;left:72px;top:112px;font-size:88px;line-height:.95;max-width:760px;letter-spacing:-.01em}
+.title i{color:var(--acc)}
+.big{position:absolute;font-size:340px;line-height:.8;letter-spacing:-.03em;color:var(--acc)}
+.cap{position:absolute;font-size:15px;line-height:1.4;color:var(--mut);max-width:300px}
+.foot{position:absolute;left:72px;right:72px;bottom:48px;display:flex;justify-content:space-between}
+svg{position:absolute;left:0;top:0}
+.grain{position:absolute;inset:0;opacity:.05;background-image:radial-gradient(currentColor 1px,transparent 1px);background-size:6px 6px}
+</style></head><body>
+
+<div class="p dark" id="jobmatch">
+ <div class="grain"></div>
+ <div class="top"><span class="mono">01 / Featured</span><span class="mono">2026 · AI / backend</span></div>
+ <h1 class="title serif">JobMatch <i>Agent</i></h1>
+ <div class="big serif" style="right:64px;top:92px">0.781</div>
+ <p class="cap" style="right:76px;top:392px;text-align:right;max-width:340px">nDCG@10 for hybrid retrieval<br>vs 0.649 keyword-only, over 393 graded judgments</p>
+ <svg width="1440" height="900" id="jm"></svg>
+ <div class="foot"><span class="mono">FastAPI · pgvector · Celery</span><span class="mono">Evidence quotes verified verbatim</span></div>
+</div>
+
+<div class="p paper" id="kerala">
+ <div class="top"><span class="mono">02 / Featured</span><span class="mono">2026 · Top 10 finalist · 8th</span></div>
+ <h1 class="title serif" style="max-width:600px">Kerala <i>Bio-Circular</i> Carbon Logistics</h1>
+ <svg width="1440" height="900" id="kr"></svg>
+ <div class="big serif" style="left:68px;bottom:150px;font-size:300px">945K</div>
+ <p class="cap" style="left:76px;bottom:104px;max-width:420px;color:#16161A;opacity:.7">kg CO2-eq net carbon credit · 27,375 t biosolids delivered</p>
+ <div class="foot"><span class="mono">4 plants</span><span class="mono">250 farms</span></div>
+</div>
+
+<div class="p dark" id="rtos">
+ <div class="grain"></div>
+ <div class="top"><span class="mono">03 / Research</span><span class="mono">ROS 2 · LiDAR · real-time</span></div>
+ <h1 class="title serif" style="max-width:600px">Early <i>Deadline-Miss</i> Detection</h1>
+ <div class="big serif" style="left:68px;top:410px;font-size:280px">26/26</div>
+ <p class="cap" style="left:76px;top:660px;max-width:360px">closed-loop runs where the detection bound held, on two real boards</p>
+ <svg width="1440" height="900" id="rt"></svg>
+ <div class="foot"><span class="mono">Raspberry Pi 5 · Arduino UNO Q</span><span class="mono">Protocols frozen with MD5 records</span></div>
+</div>
+
+<div class="p paper" id="price">
+ <div class="top"><span class="mono">04 / Hackathon</span><span class="mono">Hack2Future 2.0 · team of 3</span></div>
+ <h1 class="title serif">Real-Time <i>Price</i> Monitor</h1>
+ <div class="big serif" style="right:70px;top:90px;font-size:380px">4th</div>
+ <p class="cap" style="right:80px;top:410px;text-align:right">overall · 2nd in college</p>
+ <svg width="1440" height="900" id="pm"></svg>
+ <div class="foot"><span class="mono">Celery · Redis · SSE</span><span class="mono">Amazon India prices</span></div>
+</div>
+
+<script>
+const $=(id)=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+let s=7;const rnd=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
+(function(){const svg=$('jm');const steps=['Ingest','Embed','Hybrid retrieve','Rank','Agent','Verify quotes'];
+const y=640,x0=130,gap=236;const acc='#8EA2FF';
+el(svg,'line',{x1:x0,y1:y,x2:x0+gap*5,y2:y,stroke:'rgba(241,238,232,.2)','stroke-width':1});
+el(svg,'line',{x1:x0,y1:y,x2:x0+gap*3,y2:y,stroke:acc,'stroke-width':2});
+steps.forEach((t,i)=>{const x=x0+gap*i;const on=i<=3;
+ el(svg,'circle',{cx:x,cy:y,r:on?11:8,fill:on?acc:'#0E0E10',stroke:on?acc:'rgba(241,238,232,.4)','stroke-width':1.5});
+ if(i===2)el(svg,'circle',{cx:x,cy:y,r:26,fill:'none',stroke:acc,'stroke-opacity':.4});
+ const tx=el(svg,'text',{x:x,y:y+54,'text-anchor':'middle',fill:'#F1EEE8','font-family':'JetBrains Mono','font-size':14,'letter-spacing':'1.5'});tx.textContent=t.toUpperCase();
+ const n=el(svg,'text',{x:x,y:y-34,'text-anchor':'middle',fill:'#8A877F','font-family':'JetBrains Mono','font-size':12});n.textContent='0'+(i+1);});
+[['HYBRID',0.781,acc],['KEYWORD',0.649,'rgba(241,238,232,.35)']].forEach(([l,v,c],i)=>{const yy=770+i*34;const w=520*v/0.8;
+ el(svg,'rect',{x:110,y:yy-12,width:520,height:14,fill:'rgba(241,238,232,.07)'});
+ el(svg,'rect',{x:110,y:yy-12,width:w,height:14,fill:c});
+ const t=el(svg,'text',{x:650,y:yy,fill:'#8A877F','font-family':'JetBrains Mono','font-size':12,'letter-spacing':'1.5'});t.textContent=l+' '+v.toFixed(3);});
+})();
+(function(){const svg=$('kr');const plants=[[880,250],[1180,200],[1050,520],[1280,620]];
+const col='#2340D0';const farms=[];
+for(let i=0;i<250;i++){farms.push([660+rnd()*720,110+rnd()*700])}
+farms.forEach(([x,y])=>{let b=0,bd=1e9;plants.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;b=i}});
+ if(Math.sqrt(bd)<230)el(svg,'line',{x1:x,y1:y,x2:plants[b][0],y2:plants[b][1],stroke:col,'stroke-opacity':.18,'stroke-width':1});
+ el(svg,'circle',{cx:x,cy:y,r:2.6,fill:'#16161A','fill-opacity':.75});});
+plants.forEach(([x,y],i)=>{el(svg,'circle',{cx:x,cy:y,r:46,fill:col,'fill-opacity':.1});el(svg,'circle',{cx:x,cy:y,r:26,fill:'none',stroke:col,'stroke-width':1.5});el(svg,'circle',{cx:x,cy:y,r:11,fill:col});
+ const t=el(svg,'text',{x:x+34,y:y-30,fill:'#6b6a66','font-family':'JetBrains Mono','font-size':12,'letter-spacing':'1.5'});t.textContent='PLANT 0'+(i+1);});
+[[0,0.4],[1,0.55],[2,0.3]].forEach(([pi,f])=>{const f0=farms.filter(a=>Math.hypot(a[0]-plants[pi][0],a[1]-plants[pi][1])<200)[3];if(!f0)return;
+ const x=plants[pi][0]+(f0[0]-plants[pi][0])*f,y=plants[pi][1]+(f0[1]-plants[pi][1])*f;el(svg,'rect',{x:x-5,y:y-5,width:10,height:10,fill:'#16161A'});});
+})();
+(function(){const svg=$('rt');const acc='#8EA2FF';const x0=700,x1=1370;const rows=['CAMERA','LIDAR','FILTER','FUSION','PLAN'];
+rows.forEach((r,i)=>{const y=190+i*104;
+ const t=el(svg,'text',{x:x0-18,y:y+22,'text-anchor':'end',fill:'#8A877F','font-family':'JetBrains Mono','font-size':12,'letter-spacing':'1.5'});t.textContent=r;
+ el(svg,'line',{x1:x0,y1:y+44,x2:x1,y2:y+44,stroke:'rgba(241,238,232,.12)'});
+ let x=x0+i*52;
+ for(let k=0;k<4;k++){const w=70+rnd()*60;if(x+w>x1)break;const late=(i===3&&k===2);
+  el(svg,'rect',{x:x,y:y,width:w,height:30,fill:late?'#8EA2FF':'rgba(241,238,232,.82)',rx:2});
+  const dl=x+w+(late?-18:26);el(svg,'line',{x1:dl,y1:y-8,x2:dl,y2:y+52,stroke:acc,'stroke-width':1.5,'stroke-dasharray':late?'':'3 3'});
+  x+=w+30+rnd()*50;}
+});
+el(svg,'rect',{x:1010,y:160,width:180,height:520,fill:acc,'fill-opacity':.09,stroke:acc,'stroke-opacity':.5,'stroke-dasharray':'4 4'});
+const t=el(svg,'text',{x:1100,y:150,'text-anchor':'middle',fill:acc,'font-family':'JetBrains Mono','font-size':12,'letter-spacing':'1.5'});t.textContent='DETECTION WINDOW';
+el(svg,'line',{x1:x0,y1:716,x2:x1,y2:716,stroke:'rgba(241,238,232,.4)'});
+for(let x=x0;x<=x1;x+=67)el(svg,'line',{x1:x,y1:716,x2:x,y2:724,stroke:'rgba(241,238,232,.4)'});
+})();
+(function(){const svg=$('pm');const col='#2340D0';const x0=72,x1=1368,yb=800,yt=470;
+for(let i=0;i<5;i++){const y=yt+i*(yb-yt)/4;el(svg,'line',{x1:x0,y1:y,x2:x1,y2:y,stroke:'rgba(22,22,26,.12)'});}
+const pts=[];let v=.55;for(let i=0;i<=64;i++){v+=(rnd()-.5)*.14+(Math.sin(i/6)*.02);if(i%11===0&&i>0)v-=.2;v=Math.max(.12,Math.min(.92,v));pts.push([x0+(x1-x0)*i/64,yb-v*(yb-yt)]);}
+let d='M'+pts[0][0]+','+pts[0][1];for(let i=1;i<pts.length;i++){d+=' L'+pts[i][0]+','+pts[i-1][1]+' L'+pts[i][0]+','+pts[i][1]}
+el(svg,'path',{d:d+' L'+x1+','+yb+' L'+x0+','+yb+' Z',fill:col,'fill-opacity':.08});
+el(svg,'path',{d:d,fill:'none',stroke:col,'stroke-width':2.5,'stroke-linejoin':'round'});
+const last=pts[pts.length-1];el(svg,'circle',{cx:last[0],cy:last[1],r:16,fill:col,'fill-opacity':.18});el(svg,'circle',{cx:last[0],cy:last[1],r:6,fill:col});
+for(let i=0;i<12;i++){const p=pts[5+i*5];if(!p)continue;el(svg,'circle',{cx:p[0],cy:p[1],r:3.2,fill:'#F3F0E8',stroke:col,'stroke-width':1.5});}
+const t=el(svg,'text',{x:x0,y:yt-18,fill:'#6b6a66','font-family':'JetBrains Mono','font-size':12,'letter-spacing':'1.5'});t.textContent='PRICE · STREAMED OVER SSE';
+})();
+</script></body></html>
