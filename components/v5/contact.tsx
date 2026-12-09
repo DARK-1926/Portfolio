@@ -5,6 +5,33 @@ import { motion } from "framer-motion"
 import { links, person, profiles } from "@/lib/content"
 import { EASE_OUT, Label, Magnetic, Roll, RollLink, scrollToId } from "./kit"
 
+function EmailLine() {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(links.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    } catch {}
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <a href={`mailto:${links.email}`} data-cursor="Open" className="roll-host inline-block font-mono text-[14px] tracking-[0.02em]">
+        <Roll>{links.email}</Roll>
+      </a>
+      <button
+        type="button"
+        onClick={copy}
+        data-cursor="hover"
+        aria-label={copied ? "Email copied" : "Copy email address"}
+        className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-300 hover:text-[var(--ink)]"
+      >
+        {copied ? <span className="text-accent">Copied</span> : "Copy"}
+      </button>
+    </div>
+  )
+}
+
 function Clock() {
   const [t, setT] = useState("")
   useEffect(() => {
@@ -61,9 +88,7 @@ export function Contact() {
           <div className="mt-10 flex justify-end lg:absolute lg:bottom-4 lg:right-[4%] lg:mt-0">
             <Magnetic strength={0.3}>
               <a
-                href={links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:${links.email}`}
                 data-cursor="hover"
                 className="group relative grid h-[148px] w-[148px] place-items-center overflow-hidden rounded-full bg-accent text-[#0e0e10] sm:h-[190px] sm:w-[190px]"
               >
@@ -86,7 +111,9 @@ export function Contact() {
             <div className="flex flex-col gap-2 font-display text-[clamp(2rem,3.4vw,3.2rem)] leading-[1.05]">
               <RollLink href={links.linkedin}>LinkedIn</RollLink>
               <RollLink href={links.github}>GitHub</RollLink>
+              <RollLink href={links.resume}>Resume (PDF) ↗</RollLink>
             </div>
+            <EmailLine />
             <p className="max-w-xs text-[14px] leading-snug text-muted">
               Open to internships for 2027. LinkedIn is the fastest way to reach me.
             </p>

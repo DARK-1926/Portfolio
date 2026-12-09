@@ -14,7 +14,7 @@ import {
   useTransform,
 } from "framer-motion"
 import Lenis from "lenis"
-import { person } from "@/lib/content"
+import { links, person } from "@/lib/content"
 import { EASE, EASE_OUT, ModeToggle, Roll, SECTIONS, scrollToId, useCanHover, useView } from "./kit"
 
 export function SmoothScroll() {
@@ -307,6 +307,15 @@ export function TopBar() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <a
+            href={links.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="Open"
+            className="roll-host hidden font-mono text-[11px] uppercase tracking-[0.16em] sm:inline-block"
+          >
+            <Roll>Resume ↗</Roll>
+          </a>
           <ModeToggle className="scale-[0.92] sm:scale-100" />
           <button
             type="button"
@@ -340,6 +349,14 @@ export function TopBar() {
                 {s.label}
               </a>
             ))}
+            <a
+              href={links.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block border-b border-[var(--line)] py-4 font-display text-4xl sm:hidden"
+            >
+              Resume (PDF) ↗
+            </a>
           </motion.nav>
         )}
       </AnimatePresence>

@@ -156,6 +156,7 @@ export function Hero() {
             <motion.div {...show(1.1)} className="pointer-events-auto flex flex-col gap-1 font-mono text-[12px] uppercase tracking-[0.16em]">
               <RollLink href={links.github}>GitHub ↗</RollLink>
               <RollLink href={links.linkedin}>LinkedIn ↗</RollLink>
+              <RollLink href={links.resume}>Resume ↗</RollLink>
             </motion.div>
             <motion.div {...show(1.2)} className="pointer-events-auto">
               <Magnetic strength={0.4}>

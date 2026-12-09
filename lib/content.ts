@@ -1,5 +1,5 @@
 // Single source of truth. Built from D:\portfolio-2027\content.json (verified data).
-// Privacy: no phone, no address, no email. Contacts: GitHub + LinkedIn (+ coding profiles).
+// Privacy: no phone, no address. Public contacts: college email, GitHub, LinkedIn, coding profiles.
 
 export const person = {
   name: "Mohit Kumar",
@@ -11,6 +11,8 @@ export const person = {
 }
 
 export const links = {
+  email: "24bcs076@iiitdwd.ac.in",
+  resume: "/resume.pdf",
   github: "https://github.com/DARK-1926",
   linkedin: "https://www.linkedin.com/in/mohit-kumar-5a0590160",
 }

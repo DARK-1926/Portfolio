@@ -9,6 +9,6 @@ const H=await p.evaluate(()=>document.body.scrollHeight);
 for(let y=0;y<H;y+=400){await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(120)}
 await p.waitForTimeout(1500);
 await p.screenshot({path:`D:/portfolio-v2/shots/${tag}-${w}-full.png`,fullPage:true});
-const ov=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);const txt=await p.evaluate(()=>document.documentElement.outerHTML);const leaks=['94449','@iiitdwd.ac.in','mohitkumar2452007','Harness Hackathons','Creative Designer','MUSIC-BASED'].filter(k=>txt.includes(k));console.log('leaks',leaks);
+const ov=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);const txt=await p.evaluate(()=>document.documentElement.outerHTML);const leaks=['94449','mohitkumar2452007','Harness Hackathons','Creative Designer','MUSIC-BASED'].filter(k=>txt.includes(k));console.log('leaks',leaks);
 console.log(w,'height',H,'hscroll',ov,'errors',errs.slice(0,5));await p.close()}
 await b.close()})();
