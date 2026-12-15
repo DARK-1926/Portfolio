@@ -152,7 +152,7 @@ export function Hero() {
     <section
       ref={ref}
       id="top"
-      data-tone="dark"
+      data-sun="#E8452C" data-acc="#121212"
       className="ch-dark relative h-[100svh] min-h-[620px] overflow-hidden"
     >
       {/* faint 12-column grid, desktop only */}

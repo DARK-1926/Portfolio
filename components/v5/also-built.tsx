@@ -24,7 +24,7 @@ export function AlsoBuilt() {
   return (
     <section
       id="also"
-      data-tone="paper"
+      data-sun="#121212" data-acc="#F5CF57"
       className="ch-paper px-5 pb-[clamp(5rem,10vw,9rem)] pt-[clamp(2rem,5vw,5rem)] sm:px-8 lg:px-12"
       onPointerMove={(e) => {
         x.set(e.clientX)

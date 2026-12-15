@@ -105,7 +105,7 @@ function Chip({ name }: { name: string }) {
 export function Stack() {
   const groups = Object.entries(skills)
   return (
-    <section id="stack" data-tone="paper" className="ch-paper overflow-hidden pt-[clamp(2rem,5vw,4rem)] pb-[clamp(4rem,9vw,8rem)]">
+    <section id="stack" data-sun="#F3EEE4" data-acc="#E8452C" className="ch-paper overflow-hidden pt-[clamp(2rem,5vw,4rem)] pb-[clamp(4rem,9vw,8rem)]">
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
         <Label>(06) Tech stack</Label>

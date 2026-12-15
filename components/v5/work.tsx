@@ -120,7 +120,7 @@ export function Work() {
   }));
 
   return (
-    <section id="work" data-tone="dark" className="ch-dark relative">
+    <section id="work" data-sun="#11392C" data-acc="#F5CF57" className="ch-dark relative">
       <ol className="sr-only" aria-label="Selected projects">
         {caseItems.map((c) => (
           <li key={c.title}>

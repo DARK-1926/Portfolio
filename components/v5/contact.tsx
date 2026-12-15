@@ -63,7 +63,7 @@ export function Contact() {
     </span>
   )
   return (
-    <section id="contact" data-tone="dark" className="ch-dark relative overflow-hidden px-5 pb-8 pt-[clamp(0.5rem,1vw,1rem)] sm:px-8 lg:px-12">
+    <section id="contact" data-sun="#121212" data-acc="#F5CF57" className="ch-dark relative overflow-hidden px-5 pb-8 pt-[clamp(0.5rem,1vw,1rem)] sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1800px]">
         <Label>(07) Contact</Label>
         <div className="relative mt-8">

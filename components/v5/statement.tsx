@@ -35,7 +35,7 @@ export function Statement() {
   const n = TOKENS.reduce((a, [t]) => a + t.split(" ").length, 0)
   let idx = 0
   return (
-    <section data-tone="paper" className="ch-paper relative px-5 pb-[clamp(5rem,12vw,11rem)] pt-[clamp(3rem,6vw,6rem)] sm:px-8 lg:px-12">
+    <section id="intro" data-sun="#F3EEE4" data-acc="#E8452C" className="ch-paper relative px-5 pb-[clamp(5rem,12vw,11rem)] pt-[clamp(3rem,6vw,6rem)] sm:px-8 lg:px-12">
       <div className="mx-auto grid max-w-[1800px] gap-10 lg:grid-cols-[1fr_5fr]">
         <Label className="pt-3">(01) About</Label>
         <div>

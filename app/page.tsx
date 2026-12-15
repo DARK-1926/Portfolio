@@ -1,4 +1,4 @@
-import { Cursor, Intro, ProgressBar, SmoothScroll, TopBar, Wipe } from "@/components/v5/chrome"
+import { SmoothScroll, Sunset, TopBar } from "@/components/v5/chrome"
 import { ViewProvider } from "@/components/v5/kit"
 import { Hero } from "@/components/v5/hero"
 import { Statement } from "@/components/v5/statement"
@@ -13,22 +13,16 @@ export default function Page() {
   return (
     <ViewProvider>
       <SmoothScroll />
-      <Intro />
-      <ProgressBar />
-      <Cursor />
+      <Sunset />
       <TopBar />
       <main className="overflow-x-clip">
         <Hero />
-        <Wipe from="dark" to="paper" />
         <Statement />
-        <Wipe from="paper" to="dark" />
         <Work />
-        <Wipe from="dark" to="paper" />
         <Experience />
         <AlsoBuilt />
         <Recognition />
         <Stack />
-        <Wipe from="paper" to="dark" />
         <Contact />
       </main>
     </ViewProvider>

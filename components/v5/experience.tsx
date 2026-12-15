@@ -116,7 +116,7 @@ export function Experience() {
   const r2 = useRef<HTMLDivElement>(null)
   const refs = [r0, r1, r2]
   return (
-    <section id="experience" data-tone="paper" className="ch-paper px-5 pb-[clamp(5rem,10vw,9rem)] pt-[clamp(3rem,6vw,6rem)] sm:px-8 lg:px-12">
+    <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="ch-paper px-5 pb-[clamp(5rem,10vw,9rem)] pt-[clamp(3rem,6vw,6rem)] sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1500px]">
         <Label>(03) Experience</Label>
         <MaskLines

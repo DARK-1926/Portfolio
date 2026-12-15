@@ -8,7 +8,7 @@ const stack = Array.from(new Set([...skills.Languages.slice(0, 5), "FastAPI", "p
 
 export function Recognition() {
   return (
-    <section id="recognition" data-tone="paper" className="ch-paper pt-[clamp(2rem,5vw,5rem)]">
+    <section id="recognition" data-sun="#F5CF57" data-acc="#121212" className="ch-paper pt-[clamp(2rem,5vw,5rem)]">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
         <Label>(05) Recognition</Label>
         <MaskLines

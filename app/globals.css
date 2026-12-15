@@ -1,56 +1,51 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* v7 "sticker collage x kinetic colour". Flat fields only: no gradients, no neon. */
 :root {
-  --dark-bg: #0e0e10;
-  --dark-ink: #f1eee8;
-  --dark-muted: #8a877f;
-  --dark-accent: #8ea2ff;
-  --paper-bg: #f3f0e8;
-  --paper-ink: #16161a;
-  --paper-muted: #6b6a66;
-  --paper-accent: #2340d0;
+  --tomato: #e8452c;
+  --cream: #f3eee4;
+  --forest: #11392c;
+  --butter: #f5cf57;
+  --ink: #121212;
+
+  /* Driven from scroll by <Sunset/>; these are the server-rendered defaults (hero: tomato + cream). */
+  --bg: #e8452c;
+  --fg: #f3eee4;
+  --lab: #121212; /* small text: ink on tomato (4.7:1), cream elsewhere */
+  --accent: #121212;
+  --muted: color-mix(in srgb, var(--lab) 78%, var(--bg));
+  --line: color-mix(in srgb, var(--fg) 24%, transparent);
+
   --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Chapters: every section sets its own palette through these tokens */
-.ch-dark {
-  --bg: var(--dark-bg);
-  --ink: var(--dark-ink);
-  --muted: var(--dark-muted);
-  --accent: var(--dark-accent);
-  --line: rgb(241 238 232 / 0.14);
-  background: var(--bg);
-  color: var(--ink);
-}
-.ch-paper {
-  --bg: var(--paper-bg);
-  --ink: var(--paper-ink);
-  --muted: var(--paper-muted);
-  --accent: var(--paper-accent);
-  --line: rgb(22 22 26 / 0.16);
-  background: var(--bg);
-  color: var(--ink);
-}
-
-/* Variables only (no background): used by the fixed top bar */
-.tone-dark{--bg:var(--dark-bg);--ink:var(--dark-ink);--muted:var(--dark-muted);--accent:var(--dark-accent);--line:rgb(241 238 232 / 0.18);color:var(--ink)}
-.tone-paper{--bg:var(--paper-bg);--ink:var(--paper-ink);--muted:var(--paper-muted);--accent:var(--paper-accent);--line:rgb(22 22 26 / 0.18);color:var(--ink)}
+/* Fixed palettes for panels that must not follow the page colour (cards, overlays) */
+.theme-cream { --bg: var(--cream); --fg: var(--ink); --lab: var(--ink); --accent: var(--tomato); background: var(--cream); color: var(--ink); }
+.theme-white { --bg: #fff; --fg: var(--ink); --lab: var(--ink); --accent: var(--tomato); background: #fff; color: var(--ink); }
+.theme-ink { --bg: var(--ink); --fg: var(--cream); --lab: var(--cream); --accent: var(--butter); background: var(--ink); color: var(--cream); }
+/* sections no longer paint a background: the page colour is animated underneath them */
+.ch-dark, .ch-paper { color: var(--fg); }
 
 @theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-instrument), Georgia, serif;
+  --font-display: var(--font-archivo), Impact, sans-serif;
   --font-mono: var(--font-jb), ui-monospace, monospace;
   --color-bg: var(--bg);
-  --color-ink: var(--ink);
+  --color-ink: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-tomato: #e8452c;
+  --color-cream: #f3eee4;
+  --color-forest: #11392c;
+  --color-butter: #f5cf57;
+  --color-vinyl: #121212;
 }
 
 html {
-  background: var(--dark-bg);
+  background: var(--bg);
 }
 html.lenis,
 html.lenis body {
@@ -64,27 +59,50 @@ html.lenis body {
 }
 
 body {
-  background: var(--dark-bg);
-  color: var(--dark-ink);
-  font-size: 17px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 17.5px;
+  line-height: 1.5;
   overflow-x: clip;
 }
 
 ::selection {
-  background: var(--dark-accent);
-  color: #0e0e10;
+  background: var(--ink);
+  color: var(--cream);
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--dark-accent);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
 }
 
-/* Hide native cursor only where our custom cursor runs */
-html.has-cursor,
-html.has-cursor * {
-  cursor: none !important;
+/* Display type: Archivo, heavy, uppercase, tight. Width is animated through font-variation-settings. */
+.disp {
+  font-family: var(--font-archivo), Impact, sans-serif;
+  font-weight: 850;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.012em;
+  font-variation-settings: "wdth" 62;
+}
+.disp-fit {
+  font-family: var(--font-archivo), Impact, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+/* Sticker: white die-cut border, soft shadow. Rotation comes from the element's own transform. */
+.sticker {
+  border: 5px solid #fff;
+  box-shadow: 0 10px 22px -8px rgb(0 0 0 / 0.38), 0 2px 4px rgb(0 0 0 / 0.14);
+}
+.die-cut {
+  filter: url(#die-cut);
 }
 
 /* Rolling text: two stacked copies */
@@ -93,6 +111,7 @@ html.has-cursor * {
   overflow: hidden;
   vertical-align: bottom;
   line-height: 1.15;
+  position: relative;
 }
 .roll > span {
   display: block;
@@ -114,14 +133,6 @@ html.has-cursor * {
 .roll-host:focus-visible .roll > span + span {
   transform: translateY(0);
 }
-.roll {
-  position: relative;
-}
-
-.outline-text {
-  color: transparent;
-  -webkit-text-stroke: 1px currentColor;
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -133,12 +144,4 @@ html.has-cursor * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* hero flashlight reveal: touch / no-hover shows the plain colour portrait */
-.flash-base { position: absolute; inset: 0; }
-.flash-top { mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
-@media (hover: none) {
-  .flash-base { display: none; }
-  .flash-top { mask-image: none !important; -webkit-mask-image: none !important; }
 }

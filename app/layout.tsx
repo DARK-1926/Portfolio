@@ -1,12 +1,13 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono, Instrument_Serif } from "next/font/google"
+import { Archivo, Inter_Tight, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jb" })
-const serif = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrument", weight: "400", style: ["normal", "italic"] })
+// Archivo is a variable font with a width axis (62-125); the kinetic headings drive "wdth" from scroll velocity.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" })
+const inter = Inter_Tight({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jb", display: "swap" })
 
 export const metadata: Metadata = {
   title: "Mohit Kumar · Backend + LLM engineer",
@@ -21,12 +22,32 @@ export const metadata: Metadata = {
   },
 }
 
-export const viewport: Viewport = { themeColor: "#0E0E10" }
+export const viewport: Viewport = { themeColor: "#E8452C" }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${inter.variable} ${mono.variable}`}>
       <body className="font-sans antialiased">
+        {/* die-cut sticker outline: dilate the alpha, paint it white, put the artwork on top, add a soft shadow */}
+        <svg aria-hidden="true" focusable="false" width="0" height="0" className="pointer-events-none absolute">
+          <defs>
+            <filter id="die-cut" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+              <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="grow" />
+              <feGaussianBlur in="grow" stdDeviation="0.6" result="soft" />
+              <feFlood floodColor="#ffffff" result="white" />
+              <feComposite in="white" in2="soft" operator="in" result="edge" />
+              <feGaussianBlur in="grow" stdDeviation="9" result="blur" />
+              <feOffset in="blur" dx="0" dy="12" result="drop" />
+              <feFlood floodColor="#000000" floodOpacity="0.28" result="blk" />
+              <feComposite in="blk" in2="drop" operator="in" result="shadow" />
+              <feMerge>
+                <feMergeNode in="shadow" />
+                <feMergeNode in="edge" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
         {children}
         <Analytics />
       </body>
