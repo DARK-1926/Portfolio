@@ -3,7 +3,7 @@
 import { useRef, useState } from "react"
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { alsoBuilt } from "@/lib/content"
-import { Display, EASE_OUT, Label, useCanHover, useMedia, useView, useReduce } from "./kit"
+import { Display, EASE_OUT, Label, useCanHover, useMedia, useView, useReduce, Float } from "./kit"
 
 const rows = alsoBuilt.filter((a) => a.title !== "DevRhythm")
 
@@ -101,6 +101,9 @@ export function AlsoBuilt() {
 
   return (
     <section id="also" data-sun="#121212" data-acc="#F5CF57" className="relative isolate px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <Float shape="star" color="#F5CF57" size={92} className="right-[5%] top-[7%] hidden md:block" depth={1.8} rot={12} rise={100} />
+      <Float shape="blob" color="#E8452C" size={72} className="left-[3%] bottom-[8%]" depth={2.2} rot={-8} delay={0.2} rise={80} />
+      <Float shape="chip" color="#F3EEE4" text="Side quests" className="right-[8%] bottom-[14%] hidden md:block" depth={1.4} rot={-6} delay={0.3} rise={60} />
       <div className="relative z-10 mx-auto max-w-[1500px]">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>

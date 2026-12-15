@@ -3,7 +3,7 @@
 import { useRef, type RefObject } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { experience, links, openSource } from "@/lib/content"
-import { CountUp, Display, Label, RollLink, tilt, useReduce } from "./kit"
+import { CountUp, Display, Label, RollLink, tilt, useReduce, Float } from "./kit"
 
 type Item = {
   role: string
@@ -124,7 +124,10 @@ export function Experience() {
   const r2 = useRef<HTMLDivElement>(null)
   const refs = [r0, r1, r2]
   return (
-    <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+    <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="relative px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <Float shape="squig" color="#E8452C" size={130} className="right-[4%] top-[6%] hidden md:block" depth={1.4} rot={-6} rise={90} />
+      <Float shape="star" color="#11392C" size={70} className="left-[3%] top-[22%] hidden md:block" depth={2.2} rot={14} delay={0.2} rise={110} front />
+      <Float shape="dot" color="#F5CF57" size={56} className="right-[7%] bottom-[8%]" depth={2.4} rot={0} delay={0.3} rise={70} front />
       <div className="mx-auto max-w-[1500px]">
         <Label>(03) Experience</Label>
         <div className="mb-14 mt-5">

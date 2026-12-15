@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion"
 import { education, person } from "@/lib/content"
-import { Label, tilt, useReduce } from "./kit"
+import { Label, tilt, useReduce, Float } from "./kit"
 
 type Tok = { t: string; em?: boolean } | { img: string; k: number }
 const TOKENS: Tok[] = [
@@ -59,6 +59,10 @@ export function Statement() {
   const text = WORDS.map((w) => ("t" in w ? w.t : "")).filter(Boolean).join(" ")
   return (
     <section id="intro" data-sun="#F3EEE4" data-acc="#E8452C" className="relative px-4 py-[clamp(7rem,15vw,13rem)] sm:px-8 lg:px-12">
+      <Float shape="blob" color="#E8452C" size={110} className="right-[6%] top-[8%]" depth={1.6} rot={10} rise={100} />
+      <Float shape="star" color="#F5CF57" size={78} className="left-[5%] bottom-[10%] hidden md:block" depth={2.2} rot={-12} delay={0.2} rise={80} front />
+      <Float shape="chip" color="#11392C" text="Hello" className="right-[10%] bottom-[22%] hidden md:block" depth={1.2} rot={6} delay={0.3} rise={60} />
+      <Float shape="ring" color="#E8452C" size={64} className="left-[44%] top-[3%]" depth={2.6} rot={0} delay={0.4} rise={140} front />
       <div className="mx-auto grid max-w-[1800px] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,6fr)]">
         <Label className="pt-3">(01) About</Label>
         <div>

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { links, person, profiles, skills } from "@/lib/content"
-import { FitLines, Label, Roll, scrollToId, tilt, useMedia, useReduce } from "./kit"
+import { FitLines, Label, Roll, scrollToId, tilt, useMedia, useReduce, Float } from "./kit"
 
 function Clock() {
   const [t, setT] = useState("")
@@ -132,6 +132,9 @@ export function Contact() {
   }
   return (
     <section id="contact" data-sun="#121212" data-acc="#F5CF57" className="relative overflow-x-clip">
+      <Float shape="star" color="#F5CF57" size={100} className="right-[6%] top-[22%] hidden md:block" depth={1.8} rot={12} rise={100} />
+      <Float shape="blob" color="#E8452C" size={80} className="left-[3%] top-[58%]" depth={1.4} rot={-10} delay={0.2} rise={80} />
+      <Float shape="ring" color="#F3EEE4" size={60} className="right-[14%] bottom-[10%]" depth={2.4} rot={0} delay={0.3} rise={90} front />
       <Credits />
       <div className="mx-auto max-w-[1800px] px-4 pb-8 pt-[clamp(5rem,10vw,9rem)] sm:px-8 lg:px-12">
         <Label>(07) Contact</Label>

@@ -15,6 +15,7 @@ import {
   useAnimationFrame,
   motion,
   useInView,
+  motionValue,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -36,6 +37,9 @@ export function useReduce() {
   return mounted && !!r
 }
 
+/** Shared pointer position, -1..1 on both axes. Floating layers read it for cursor parallax. */
+export const ptr = { x: motionValue(0), y: motionValue(0) }
+
 export type Mode = "recruiter" | "engineer"
 type Ctx = { mode: Mode; setMode: (m: Mode) => void; ready: boolean; setReady: (b: boolean) => void; kin: MotionValue<number> | null }
 const C = createContext<Ctx>({ mode: "recruiter", setMode: () => {}, ready: false, setReady: () => {}, kin: null })
@@ -54,6 +58,14 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     prevY.current = y
     speed.set(Math.min(1, v / 2600))
   })
+  useEffect(() => {
+    const on = (e: PointerEvent) => {
+      ptr.x.set((e.clientX / window.innerWidth - 0.5) * 2)
+      ptr.y.set((e.clientY / window.innerHeight - 0.5) * 2)
+    }
+    window.addEventListener("pointermove", on, { passive: true })
+    return () => window.removeEventListener("pointermove", on)
+  }, [])
   const kin = useSpring(speed, { stiffness: 140, damping: 15, mass: 0.6 })
   const value = useMemo(() => ({ mode, setMode, ready, setReady, kin: reduce ? null : kin }), [mode, ready, reduce, kin])
   return (
@@ -268,6 +280,9 @@ export function Display({
   const shown = useInView(ref, { once: true, margin: "0px 0px -6% 0px" })
   const hover = useMotionValue(0)
   const hs = useSpring(hover, { stiffness: 220, damping: 22 })
+  const { scrollYProgress: dp } = useScroll({ target: ref, offset: ["start end", "end start"] })
+  const drift0 = useTransform(dp, [0, 1], ["-3.5%", "3.5%"])
+  const drift1 = useTransform(dp, [0, 1], ["3.5%", "-3.5%"])
   const zero = useMotionValue(0)
   const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) => MIN_W + (MAX_W - MIN_W) * Math.min(1, k + h * 0.8))
   const fvs = useMotionTemplate`"wdth" ${w}`
@@ -305,7 +320,7 @@ export function Display({
     >
       {lines.map((l, i) => (
         <span key={l} aria-hidden="true" className="relative block overflow-hidden whitespace-nowrap py-[0.03em] -my-[0.03em]">
-          <motion.span className="block" style={reduce ? undefined : { fontVariationSettings: fvs }}>
+          <motion.span className="block" style={reduce ? undefined : { fontVariationSettings: fvs, x: i % 2 ? drift1 : drift0 }}>
             <Letters text={l} shown={shown || reduce} base={i * 0.1} />
           </motion.span>
           {fill && !reduce && (
@@ -484,5 +499,94 @@ export function SlotNumber({ value, className = "" }: { value: string; className
         )
       })}
     </span>
+  )
+}
+
+/* ------------------------------------------------------------------ floating sticker layers */
+
+export type Shape = "star" | "blob" | "ring" | "dot" | "chip" | "squig"
+
+function ShapeEl({ shape, color, size, text }: { shape: Shape; color: string; size: number; text?: string }) {
+  const sh = "drop-shadow(0 8px 10px rgb(0 0 0 / 0.28))"
+  if (shape === "chip")
+    return (
+      <span
+        className="sticker block whitespace-nowrap rounded-full px-4 py-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em]"
+        style={{ background: color, color: color === "#121212" || color === "#11392C" ? "#f3eee4" : "#121212" }}
+      >
+        {text}
+      </span>
+    )
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" style={{ filter: sh }} aria-hidden="true">
+      {shape === "star" && (
+        <path d="M50 3 L61 36 L97 38 L68 59 L79 94 L50 73 L21 94 L32 59 L3 38 L39 36 Z" fill={color} stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
+      )}
+      {shape === "blob" && (
+        <path d="M50 6c20-2 42 12 44 34 2 24-14 52-42 54C26 96 6 76 6 52 6 28 28 8 50 6Z" fill={color} stroke="#fff" strokeWidth="5" />
+      )}
+      {shape === "ring" && <circle cx="50" cy="50" r="38" fill="none" stroke={color} strokeWidth="16" />}
+      {shape === "dot" && <circle cx="50" cy="50" r="42" fill={color} stroke="#fff" strokeWidth="5" />}
+      {shape === "squig" && (
+        <path d="M6 60 Q20 20 34 55 T62 50 T94 40" fill="none" stroke={color} strokeWidth="13" strokeLinecap="round" />
+      )}
+    </svg>
+  )
+}
+
+/** A decorative sticker that bobs, drifts against the cursor and slides at its own speed as the scene scrolls. */
+export function Float({
+  shape,
+  color,
+  size = 72,
+  text,
+  className = "",
+  depth = 1,
+  rise = 70,
+  rot = 0,
+  delay = 0,
+  front = false,
+}: {
+  shape: Shape
+  color: string
+  size?: number
+  text?: string
+  className?: string
+  depth?: number
+  rise?: number
+  rot?: number
+  delay?: number
+  front?: boolean
+}) {
+  const reduce = useReduce()
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+  const sy = useTransform(scrollYProgress, [0, 1], [rise, -rise])
+  const sr = useTransform(scrollYProgress, [0, 1], [rot - 12, rot + 12])
+  const px = useSpring(useTransform(ptr.x, [-1, 1], [-18 * depth, 18 * depth]), { stiffness: 60, damping: 18 })
+  const py = useSpring(useTransform(ptr.y, [-1, 1], [-14 * depth, 14 * depth]), { stiffness: 60, damping: 18 })
+  return (
+    <motion.div
+      ref={ref}
+      aria-hidden="true"
+      className={`pointer-events-none absolute ${front ? "z-30" : "z-0"} ${className}`}
+      style={reduce ? { rotate: rot } : { x: px, y: py }}
+    >
+      <motion.div style={reduce ? undefined : { y: sy, rotate: sr }}>
+        <motion.div
+          initial={reduce ? false : { scale: 0.3, opacity: 0 }}
+          whileInView={{ scale: 1, opacity: 1 }}
+          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          transition={{ type: "spring", stiffness: 120, damping: 14, delay }}
+        >
+          <motion.div
+            animate={reduce ? undefined : { y: [0, -9 * depth - 4, 0], rotate: [0, 4, 0] }}
+            transition={{ duration: 4.5 + depth * 1.3, repeat: Infinity, ease: "easeInOut", delay: delay * 2 }}
+          >
+            <ShapeEl shape={shape} color={color} size={size} text={text} />
+          </motion.div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   )
 }
