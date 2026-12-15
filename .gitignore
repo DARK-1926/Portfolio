@@ -6,3 +6,4 @@ shots/*.png
 shots/*.jpg
 .env*
 spec/refs/
+.claude/
