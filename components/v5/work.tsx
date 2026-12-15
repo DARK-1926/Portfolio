@@ -47,7 +47,7 @@ function MobileList({ onOpen }: { onOpen: (i: number) => void }) {
             work
           </i>,
         ]}
-        className="mb-10 mt-4 font-display text-[clamp(3.4rem,14vw,6rem)] leading-[0.9]"
+        className="mb-10 mt-4 font-display text-[clamp(3rem,6vw,6.4rem)] leading-[0.88]"
       />
       <ul className="space-y-10">
         {caseItems.map((c, i) => (
@@ -121,6 +121,16 @@ export function Work() {
 
   return (
     <section id="work" data-tone="dark" className="ch-dark relative">
+      <ol className="sr-only" aria-label="Selected projects">
+        {caseItems.map((c) => (
+          <li key={c.title}>
+            <h3>{c.title}</h3>
+            <p>{c.problem}</p>
+            {c.repo && <a href={c.repo}>Repository</a>}
+            {c.live && <a href={c.live}>Live</a>}
+          </li>
+        ))}
+      </ol>
       {canvas === null && <div className="h-screen" />}
       {canvas === false && <MobileList onOpen={setOpen} />}
       <div ref={pin} className={canvas ? "relative h-[400vh]" : ""}>
