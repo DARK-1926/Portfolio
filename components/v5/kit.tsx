@@ -560,7 +560,7 @@ export function SlotNumber({ value, className = "" }: { value: string; className
 
 export type Shape = "star" | "blob" | "ring" | "dot" | "chip" | "squig"
 
-function ShapeEl({ shape, color, size, text }: { shape: Shape; color: string; size: number; text?: string }) {
+export function ShapeEl({ shape, color, size, text }: { shape: Shape; color: string; size: number; text?: string }) {
   const sh = "drop-shadow(0 8px 10px rgb(0 0 0 / 0.28))"
   if (shape === "chip")
     return (

@@ -27,6 +27,7 @@ import {
   type SimpleIcon,
 } from "simple-icons"
 import { skills } from "@/lib/content"
+import { Mat } from "./extras"
 import { Display, Label, tilt, Float } from "./kit"
 
 // Logos from simple-icons, keyed by the skill name in lib/content.ts.
@@ -107,7 +108,8 @@ function TextSticker({ name, i }: { name: string; i: number }) {
 export function Stack() {
   const groups = Object.entries(skills)
   return (
-    <section id="stack" data-sun="#F3EEE4" data-acc="#E8452C" className="relative overflow-hidden px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+    <section id="stack" data-sun="#F3EEE4" data-acc="#E8452C" className="relative isolate overflow-hidden px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <Mat />
       <Float shape="star" color="#F5CF57" size={88} className="right-[4%] top-[5%] hidden md:block" depth={1.8} rot={10} rise={100} />
       <Float shape="blob" color="#11392C" size={76} className="left-[2%] top-[40%] hidden md:block" depth={1.4} rot={-8} delay={0.2} rise={90} />
       <Float shape="dot" color="#E8452C" size={46} className="right-[6%] bottom-[8%]" depth={2.6} rot={0} delay={0.3} rise={70} front />

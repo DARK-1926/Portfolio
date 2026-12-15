@@ -8,6 +8,7 @@ import { AlsoBuilt } from "@/components/v5/also-built"
 import { Recognition } from "@/components/v5/recognition"
 import { Stack } from "@/components/v5/stack"
 import { ContextMenu, Cuts, Grain, Hud, Intro } from "@/components/v5/film"
+import { Magnetic, SlapStickers } from "@/components/v5/extras"
 import { Contact } from "@/components/v5/contact"
 
 export default function Page() {
@@ -20,6 +21,8 @@ export default function Page() {
       <Cuts />
       <Hud />
       <Grain />
+      <SlapStickers />
+      <Magnetic />
       <ContextMenu />
       <Intro />
       <main className="overflow-x-clip">

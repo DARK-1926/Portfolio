@@ -3,6 +3,7 @@
 import { useRef, type RefObject } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { experience, links, openSource } from "@/lib/content"
+import { Draw, Mat } from "./extras"
 import { CountUp, Display, Label, RollLink, tilt, useReduce, Float } from "./kit"
 
 type Item = {
@@ -73,7 +74,15 @@ function StackCard({
             <p className="mt-3 text-[15.5px] text-muted">{it.org}</p>
             <div className="mt-auto pt-10">
               <p className="disp text-[clamp(5rem,9vw,8.8rem)] text-tomato [font-variation-settings:'wdth'_84]">
-                {/^\d/.test(it.big) ? <CountUp value={it.big} /> : it.big}
+                {it.big === "25%" ? (
+                  <Draw kind="arrow" color="#121212">
+                    <CountUp value={it.big} />
+                  </Draw>
+                ) : /^\d/.test(it.big) ? (
+                  <CountUp value={it.big} />
+                ) : (
+                  it.big
+                )}
               </p>
               <p className="mt-3 max-w-[18rem] text-[14.5px] leading-snug">{it.bigLabel}</p>
             </div>
@@ -124,7 +133,8 @@ export function Experience() {
   const r2 = useRef<HTMLDivElement>(null)
   const refs = [r0, r1, r2]
   return (
-    <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="relative px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+    <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="relative isolate px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <Mat />
       <Float shape="squig" color="#E8452C" size={130} className="right-[4%] top-[6%] hidden md:block" depth={1.4} rot={-6} rise={90} />
       <Float shape="star" color="#11392C" size={70} className="left-[3%] top-[22%] hidden md:block" depth={2.2} rot={14} delay={0.2} rise={110} front />
       <Float shape="dot" color="#F5CF57" size={56} className="right-[7%] bottom-[8%]" depth={2.4} rot={0} delay={0.3} rise={70} front />

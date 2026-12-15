@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { recognition } from "@/lib/content"
+import { Draw } from "./extras"
 import { Display, Label, SlotNumber, tilt, Float } from "./kit"
 
 /** Proof: giant numbers stamped onto the butter field. */
@@ -27,7 +28,7 @@ export function Recognition() {
               className="relative rounded-[14px] border-4 border-vinyl p-4 sm:p-7"
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] rounded-[8px] border-2 border-vinyl/70" />
-              <dt className="disp relative text-[clamp(3.8rem,11.2vw,11.2rem)] [font-variation-settings:'wdth'_78]"><SlotNumber value={r.k} /></dt>
+              <dt className="disp relative text-[clamp(3.8rem,11.2vw,11.2rem)] [font-variation-settings:'wdth'_78]">{r.k === "25%" ? <Draw kind="circle" color="#E8452C"><SlotNumber value={r.k} /></Draw> : r.k === "4th" ? <Draw kind="underline" color="#E8452C"><SlotNumber value={r.k} /></Draw> : r.k === "26/26" ? <Draw kind="arrow" color="#121212"><SlotNumber value={r.k} /></Draw> : <SlotNumber value={r.k} />}</dt>
               <dd className="relative mt-4 max-w-[22rem] font-mono text-[11px] font-medium uppercase leading-[1.65] tracking-[0.08em]">{r.v}</dd>
             </motion.div>
           ))}
