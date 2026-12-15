@@ -374,7 +374,7 @@ export function Display({
     >
       {lines.map((l, i) => (
         <span key={l} aria-hidden="true" className="relative block overflow-hidden whitespace-nowrap py-[0.03em] -my-[0.03em]">
-          <motion.span className="block" style={reduce ? undefined : phone ? { scaleX: sx, transformOrigin: "0% 50%", x: i % 2 ? drift1 : drift0 } : { fontVariationSettings: fvs, x: i % 2 ? drift1 : drift0 }}>
+          <motion.span className="block" style={reduce ? { x: 0, scaleX: 1 } : phone ? { scaleX: sx, transformOrigin: "0% 50%", x: i % 2 ? drift1 : drift0 } : { fontVariationSettings: fvs, x: i % 2 ? drift1 : drift0 }}>
             <Letters text={l} shown={shown || reduce0} base={i * 0.1} />
           </motion.span>
           {fill && !reduce && !phone && (
@@ -631,9 +631,9 @@ export function Float({
       ref={ref}
       aria-hidden="true"
       className={`pointer-events-none absolute ${front ? "z-30" : "z-0"} ${className}`}
-      style={reduce ? { rotate: rot } : phone ? undefined : { x: px, y: py }}
+      style={reduce ? { rotate: rot, x: 0, y: 0 } : phone ? { x: 0, y: 0 } : { x: px, y: py }}
     >
-      <motion.div style={reduce ? undefined : { y: sy, rotate: sr }}>
+      <motion.div style={reduce ? { y: 0, rotate: 0 } : { y: sy, rotate: sr }}>
         <motion.div
           initial={reduce0 ? false : { scale: 0.3, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}

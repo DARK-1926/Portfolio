@@ -108,7 +108,7 @@ export function Work() {
       <motion.p
         aria-hidden="true"
         className="disp pointer-events-none absolute left-0 top-[34%] -z-10 select-none whitespace-nowrap text-[28vw] text-transparent [-webkit-text-stroke:2px_rgb(245_207_87/0.2)]"
-        style={reduce ? undefined : { x: wm }}
+        style={reduce ? { x: 0 } : { x: wm }}
       >
         CH CH CH CH
       </motion.p>
@@ -130,7 +130,7 @@ export function Work() {
         </div>
 
         {/* desktop: a pyramid of sets, two over three, tilting gently with the cursor */}
-        <motion.div className="relative mx-auto mt-24 hidden max-w-[1120px] sm:block" style={reduce ? undefined : { x: tx, y: ty }}>
+        <motion.div className="relative mx-auto mt-24 hidden max-w-[1120px] sm:block" style={reduce ? { x: 0, y: 0 } : { x: tx, y: ty }}>
           {rows.map((row, r) => (
             <ul key={r} className={`relative mx-auto grid gap-5 ${r === 0 ? "mb-8 max-w-[740px] grid-cols-2" : "grid-cols-3"}`}>
               {row.map((c) => {

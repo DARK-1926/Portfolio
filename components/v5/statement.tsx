@@ -34,7 +34,7 @@ function Piece({ w, i, n, p, reduce }: { w: Word; i: number; n: number; p: Motio
     return (
       <motion.span
         aria-hidden="true"
-        style={reduce ? undefined : { opacity: o, scale: s }}
+        style={reduce ? { opacity: 1, scale: 1 } : { opacity: o, scale: s }}
         className="mx-[0.12em] inline-block h-[0.78em] w-[1.25em] -translate-y-[0.06em] overflow-hidden rounded-[0.14em] border-[0.07em] border-white align-middle shadow-[0_6px_14px_-6px_rgb(0_0_0/0.4)]"
       >
         <span className="block h-full w-full" style={{ transform: `rotate(${tilt(w.k, 0.9)}deg) scale(1.2)` }}>
@@ -45,7 +45,7 @@ function Piece({ w, i, n, p, reduce }: { w: Word; i: number; n: number; p: Motio
     )
   }
   return (
-    <motion.span style={reduce ? undefined : { opacity: o, y }} className={`mr-[0.24em] inline-block ${w.em ? "text-[color:var(--accent)]" : ""}`}>
+    <motion.span style={reduce ? { opacity: 1, y: 0 } : { opacity: o, y }} className={`mr-[0.24em] inline-block ${w.em ? "text-[color:var(--accent)]" : ""}`}>
       {w.t}
     </motion.span>
   )
