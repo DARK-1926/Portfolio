@@ -1,5 +1,5 @@
 import { SmoothScroll, Sunset, TopBar } from "@/components/v5/chrome"
-import { ViewProvider } from "@/components/v5/kit"
+import { Predecode, ViewProvider } from "@/components/v5/kit"
 import { Hero } from "@/components/v5/hero"
 import { Statement } from "@/components/v5/statement"
 import { Work } from "@/components/v5/work"
@@ -14,6 +14,7 @@ export default function Page() {
   return (
     <ViewProvider>
       <SmoothScroll />
+      <Predecode />
       <Sunset />
       <TopBar />
       <Cuts />
