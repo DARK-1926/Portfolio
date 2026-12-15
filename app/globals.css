@@ -176,3 +176,20 @@ button:focus-visible {
     transition-duration: 0s !important;
   }
 }
+
+/* film grain boil: ten jumps a second, transform only */
+@keyframes grain-boil {
+  0% { transform: translate3d(0, 0, 0); }
+  10% { transform: translate3d(-4%, -7%, 0); }
+  20% { transform: translate3d(-8%, 3%, 0); }
+  30% { transform: translate3d(-2%, -9%, 0); }
+  40% { transform: translate3d(-9%, -4%, 0); }
+  50% { transform: translate3d(-5%, -1%, 0); }
+  60% { transform: translate3d(-1%, -6%, 0); }
+  70% { transform: translate3d(-7%, -8%, 0); }
+  80% { transform: translate3d(-3%, 2%, 0); }
+  90% { transform: translate3d(-6%, -3%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.grain { animation: grain-boil 1s steps(1) infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }

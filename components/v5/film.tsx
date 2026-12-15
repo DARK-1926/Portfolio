@@ -118,11 +118,11 @@ export function Intro() {
 export function Grain() {
   const reduce = useReduce()
   if (reduce) return null
-  // static tiled noise: painted once, no per-frame work
+  // static tiled noise; the "boil" is a CSS steps() jump of the whole layer at ~10fps (compositor only, no JS)
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[90] opacity-[0.028]"
+      className="grain pointer-events-none fixed left-0 top-0 z-[90] h-[110vh] w-[110vw] opacity-[0.028]"
       style={{ backgroundImage: "url(/grain.png)", backgroundSize: "192px 192px" }}
     />
   )

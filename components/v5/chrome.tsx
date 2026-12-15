@@ -48,22 +48,24 @@ export function Sunset() {
   useEffect(() => {
     const root = document.documentElement
     let raf = 0
+    let last = -1
     const update = () => {
       raf = 0
       const secs = Array.from(document.querySelectorAll<HTMLElement>("[data-sun]"))
       if (!secs.length) return
       const vh = window.innerHeight
-      let bg = hex(secs[0].dataset.sun!)
-      let acc = hex(secs[0].dataset.acc ?? "#121212")
+      // The scene wipe (Cuts) fully covers the screen while a section's top crosses its hold point, so the page
+      // colour switches once, underneath it, instead of being re-blended (and the whole tree re-styled) every frame.
+      let pick = 0
       for (let i = 1; i < secs.length; i++) {
-        const top = secs[i].getBoundingClientRect().top
-        // blend runs while the next section's top edge travels from 82vh to 56vh
-        let t = Math.min(1, Math.max(0, (vh * 0.82 - top) / (vh * 0.26)))
-        t = reduce ? (t > 0.5 ? 1 : 0) : smooth(t)
-        if (t <= 0) break
-        bg = mix(bg, hex(secs[i].dataset.sun!), t)
-        acc = mix(acc, hex(secs[i].dataset.acc ?? "#121212"), t)
+        const hold = reduce ? 0.69 : secs[i].id === "intro" ? 0.87 : 0.57
+        if (secs[i].getBoundingClientRect().top < vh * hold) pick = i
+        else break
       }
+      if (pick === last) return
+      last = pick
+      const bg = hex(secs[pick].dataset.sun!)
+      const acc = hex(secs[pick].dataset.acc ?? "#121212")
       const L = lum(bg)
       root.style.setProperty("--bg", css(bg))
       root.style.setProperty("--fg", css(L > 0.25 ? INK : CREAM))
