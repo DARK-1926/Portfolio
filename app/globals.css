@@ -134,3 +134,11 @@ html.has-cursor * {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* hero flashlight reveal: touch / no-hover shows the plain colour portrait */
+.flash-base { position: absolute; inset: 0; }
+.flash-top { mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
+@media (hover: none) {
+  .flash-base { display: none; }
+  .flash-top { mask-image: none !important; -webkit-mask-image: none !important; }
+}
