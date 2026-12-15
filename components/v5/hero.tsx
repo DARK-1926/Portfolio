@@ -80,7 +80,7 @@ function RevealPortrait() {
   const { ready } = useView()
   const big = useMedia("(min-width: 768px)")
   const box = useRef<HTMLDivElement>(null)
-  const D = big ? 230 : 170
+  const D = big ? 280 : 250
   const cx = useMotionValue(0)
   const cy = useMotionValue(0)
   const sx = useSpring(cx, { stiffness: 140, damping: 20, mass: 0.7 })
@@ -177,7 +177,7 @@ function RevealPortrait() {
         height={1510}
         draggable={false}
         className="block h-auto w-full select-none"
-        style={{ filter: "url(#duo-tomato)" }}
+        style={{ filter: "grayscale(1) contrast(1.05)" }}
       />
       <motion.div
         aria-hidden="true"
@@ -186,7 +186,7 @@ function RevealPortrait() {
       >
         <motion.div className="absolute left-0 top-0" style={{ x: nx, y: ny, width: pw }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/me-cut-hd.webp" alt="" draggable={false} className="block h-auto w-full select-none" style={{ filter: "saturate(1.25) contrast(1.05)" }} />
+          <img src="/me-cut-hd.webp" alt="" draggable={false} className="block h-auto w-full select-none" style={{ filter: "saturate(1.2)" }} />
         </motion.div>
       </motion.div>
     </div>
