@@ -3,7 +3,7 @@ const {chromium}=require('D:/Harness Hackathons/tools/demo/node_modules/playwrig
 for(const [w,h,thr,mob] of (process.env.ONLY==='m'?[[390,844,4,true]]:[[1440,900,1,false]])){
 const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:mob?3:1,hasTouch:mob,isMobile:mob});const p=await ctx.newPage();
 const c=await ctx.newCDPSession(p);if(thr>1)await c.send('Emulation.setCPUThrottlingRate',{rate:thr});
-await p.goto(url,{waitUntil:'load'});await p.waitForTimeout(3500);
+await p.goto(url,{waitUntil:'load'});if(process.env.CSS)await p.addStyleTag({content:process.env.CSS});await p.waitForTimeout(3500);
 const tops=await p.evaluate(()=>[...document.querySelectorAll('[data-sun]')].map(e=>[e.id,Math.round(e.getBoundingClientRect().top+scrollY)]));
 let all=[];
 for(const [id,t] of tops.slice(1)){
