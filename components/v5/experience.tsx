@@ -121,7 +121,7 @@ export function Experience() {
         <Label>(03) Experience</Label>
         <MaskLines
           lines={["Where I have", <i key="s" className="text-accent">shipped</i>]}
-          className="mb-14 mt-4 font-display text-[clamp(3.4rem,9vw,9rem)] leading-[0.9]"
+          className="mb-14 mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
         />
         <div>
           {items.map((it, i) => (

@@ -38,7 +38,7 @@ export function AlsoBuilt() {
             <Label>(04) Also built</Label>
             <MaskLines
               lines={["Smaller", <i key="s" className="text-accent">experiments</i>]}
-              className="mt-4 font-display text-[clamp(3.4rem,9vw,9rem)] leading-[0.9]"
+              className="mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
             />
           </div>
           <Label className="max-w-[16rem]">{rows.length} projects · live links where they exist</Label>

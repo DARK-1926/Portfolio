@@ -13,7 +13,7 @@ export function Recognition() {
         <Label>(05) Recognition</Label>
         <MaskLines
           lines={["Numbers,", <i key="s" className="text-accent">not adjectives</i>]}
-          className="mb-14 mt-4 font-display text-[clamp(3.4rem,9vw,9rem)] leading-[0.9]"
+          className="mb-14 mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
         />
         <dl className="grid border-l border-t border-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
           {recognition.map((r, i) => (

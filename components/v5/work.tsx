@@ -47,7 +47,7 @@ function MobileList({ onOpen }: { onOpen: (i: number) => void }) {
             work
           </i>,
         ]}
-        className="mb-10 mt-4 font-display text-[clamp(3rem,6vw,6.4rem)] leading-[0.88]"
+        className="mb-10 mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
       />
       <ul className="space-y-10">
         {caseItems.map((c, i) => (
@@ -152,7 +152,7 @@ export function Work() {
                         work
                       </i>,
                     ]}
-                    className="mt-3 font-display text-[clamp(3rem,6vw,6.4rem)] leading-[0.88]"
+                    className="mt-3 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
                   />
                 </div>
                 <Label className="text-right">
