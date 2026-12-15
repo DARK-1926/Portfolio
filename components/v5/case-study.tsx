@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import type { Featured } from "@/lib/content"
-import { CountUp, EASE, EASE_OUT, Label, ModeToggle, RollLink, useView } from "./kit"
+import { CountUp, EASE, EASE_OUT, Label, ModeToggle, RollLink, tilt, useView } from "./kit"
 
 export type CaseItem = Featured & { image: string }
 
@@ -15,10 +15,18 @@ const panel = {
 
 function Links({ f }: { f: CaseItem }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-8 gap-y-2 font-mono text-[12px] uppercase tracking-[0.16em]">
-      {f.live && <RollLink href={f.live}>Live site ↗</RollLink>}
-      {f.repo && <RollLink href={f.repo}>Repository ↗</RollLink>}
-      {f.note && <span className="normal-case tracking-normal text-muted">{f.note}</span>}
+    <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] font-bold uppercase tracking-[0.1em]">
+      {f.live && (
+        <RollLink href={f.live} className="inline-flex h-12 items-center rounded-full border-[3px] border-white bg-vinyl px-6 text-cream shadow-[0_8px_18px_-10px_rgb(0_0_0/0.6)]">
+          Live site ↗
+        </RollLink>
+      )}
+      {f.repo && (
+        <RollLink href={f.repo} className="inline-flex h-12 items-center rounded-full border-[3px] border-white bg-butter px-6 text-vinyl shadow-[0_8px_18px_-10px_rgb(0_0_0/0.6)]">
+          Repository ↗
+        </RollLink>
+      )}
+      {f.note && <span className="w-full font-sans text-[14px] font-normal normal-case tracking-normal text-muted">{f.note}</span>}
     </div>
   )
 }
@@ -37,14 +45,14 @@ function Body({ f }: { f: CaseItem }) {
           transition={{ duration: 0.5, ease: EASE_OUT }}
         >
           <Label className="mb-4">The problem</Label>
-          <p className="max-w-xl font-display text-[clamp(1.6rem,2.3vw,2.2rem)] leading-[1.15]">{f.problem}</p>
+          <p className="max-w-xl font-display text-[clamp(1.55rem,2.3vw,2.2rem)] font-[750] leading-[1.12] [font-variation-settings:'wdth'_78]">{f.problem}</p>
           <dl className="mt-12 grid gap-x-8 gap-y-9 sm:grid-cols-2">
             {f.metrics.map((m) => (
-              <div key={m.label} className="border-t border-[var(--line)] pt-4">
-                <dt className="font-display text-[clamp(2.8rem,4.4vw,4.6rem)] leading-none text-accent">
+              <div key={m.label} className="border-t-[3px] border-vinyl pt-4">
+                <dt className="disp text-[clamp(2.9rem,4.6vw,4.8rem)] text-tomato [font-variation-settings:'wdth'_84]">
                   <CountUp value={m.value} />
                 </dt>
-                <dd className="mt-3 max-w-[16rem] text-[14px] leading-snug text-muted">{m.label}</dd>
+                <dd className="mt-3 max-w-[16rem] text-[14.5px] leading-snug">{m.label}</dd>
               </div>
             ))}
           </dl>
@@ -60,23 +68,23 @@ function Body({ f }: { f: CaseItem }) {
           {steps.length > 0 && (
             <>
               <Label className="mb-5">Pipeline</Label>
-              <ol className="relative mb-12 space-y-0 border-l border-[var(--line)] pl-7">
+              <ol className="relative mb-12 space-y-0 border-l-[3px] border-vinyl pl-7">
                 {steps.map((s, k) => (
                   <li key={s} className="relative flex items-baseline gap-4 py-2.5">
-                    <span aria-hidden="true" className="absolute -left-[34px] top-[1.15rem] h-[7px] w-[7px] rounded-full bg-accent" />
-                    <span className="font-mono text-[11px] text-muted">{String(k + 1).padStart(2, "0")}</span>
-                    <span className="font-display text-[1.7rem] leading-none">{s}</span>
+                    <span aria-hidden="true" className="absolute -left-[33px] top-[1.05rem] h-[11px] w-[11px] rounded-full bg-tomato ring-2 ring-white" />
+                    <span className="font-mono text-[11px] font-medium">{String(k + 1).padStart(2, "0")}</span>
+                    <span className="disp text-[1.7rem] [font-variation-settings:'wdth'_84]">{s}</span>
                   </li>
                 ))}
               </ol>
             </>
           )}
           <Label className="mb-4">What I built</Label>
-          <p className="max-w-xl text-[16px] leading-[1.65]">{f.built}</p>
+          <p className="max-w-xl text-[17px] leading-[1.6]">{f.built}</p>
           {f.stack.length > 0 && (
             <ul className="mt-8 flex flex-wrap gap-2">
               {f.stack.map((s) => (
-                <li key={s} className="rounded-full border border-[var(--line)] px-3.5 py-1.5 font-mono text-[11px]">
+                <li key={s} className="rounded-full border-2 border-vinyl bg-white px-3.5 py-1.5 font-mono text-[11px] font-medium" style={{ transform: `rotate(${tilt(s.length, 0.45)}deg)` }}>
                   {s}
                 </li>
               ))}
@@ -138,7 +146,7 @@ export function CaseStudy({
           role="dialog"
           aria-modal="true"
           aria-label={`${f.title} case study`}
-          className="ch-dark fixed inset-0 z-[90]"
+          className="theme-cream fixed inset-0 z-[90]"
           variants={panel}
           initial={reduce ? false : "initial"}
           animate="animate"
@@ -150,20 +158,19 @@ export function CaseStudy({
             data-lenis-prevent
             className="h-full overflow-y-auto overscroll-contain lg:grid lg:grid-cols-[1.08fr_1fr] lg:overflow-hidden"
           >
-            {/* image side */}
-            <div className="relative flex items-center bg-[#0b0b0d] p-5 pt-20 sm:p-8 sm:pt-24 lg:h-full lg:p-12">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-md shadow-[0_40px_90px_-30px_rgba(0,0,0,0.8)]">
-              <motion.img
+            {/* image side: forest field, screenshot as a sticker */}
+            <div className="relative flex items-center bg-forest p-5 pt-24 sm:p-8 sm:pt-28 lg:h-full lg:p-14">
+              <motion.div
                 key={f.image}
-                src={f.image}
-                alt={`${f.title} screenshot`}
-                initial={reduce ? false : { scale: 1.25 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 1.6, ease: EASE_OUT, delay: 0.1 }}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              </div>
-              <span className="absolute bottom-4 left-5 font-display text-[clamp(4rem,9vw,9rem)] leading-[0.8] text-[#f1eee8] sm:left-8 lg:bottom-8 lg:left-12">
+                initial={reduce ? false : { scale: 0.8, rotate: -9, opacity: 0 }}
+                animate={{ scale: 1, rotate: -1.5, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 150, damping: 17, delay: 0.25 }}
+                className="sticker relative aspect-[16/10] w-full overflow-hidden rounded-[22px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.image} alt={`${f.title} screenshot`} className="absolute inset-0 h-full w-full object-cover" />
+              </motion.div>
+              <span aria-hidden="true" className="disp absolute bottom-3 left-5 hidden sm:block text-[clamp(4.5rem,10vw,10rem)] text-butter [font-variation-settings:'wdth'_80] sm:left-8 lg:bottom-6 lg:left-14">
                 {String(index + 1).padStart(2, "0")}
               </span>
             </div>
@@ -174,34 +181,33 @@ export function CaseStudy({
                 <Label>
                   {f.context} · {f.year}
                 </Label>
-                <ModeToggle className="case-toggle" />
+                <ModeToggle fixed />
               </div>
               <motion.h2
                 key={f.title}
                 initial={reduce ? false : { opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.35 }}
-                className="mb-12 font-display text-[clamp(2.8rem,5.2vw,5.4rem)] leading-[0.95] tracking-[-0.01em]"
+                className="disp mb-12 text-[clamp(2.7rem,5.2vw,5.4rem)] [font-variation-settings:'wdth'_80]"
               >
                 {f.title}
               </motion.h2>
               <Body f={f} />
-              <div className="mt-14 border-t border-[var(--line)] pt-6">
+              <div className="mt-14 border-t-[3px] border-vinyl pt-6">
                 <Links f={f} />
               </div>
               <button
                 type="button"
-                data-cursor="hover"
                 onClick={() => onNav((index + 1) % items.length)}
                 className="group mt-14 flex w-full items-end justify-between gap-6 text-left"
               >
                 <span>
                   <Label className="mb-2">Next project</Label>
-                  <span className="block font-display text-[clamp(1.8rem,3vw,2.8rem)] leading-none transition-transform duration-500 [transition-timing-function:var(--ease-out)] group-hover:translate-x-2">
+                  <span className="disp block text-[clamp(1.8rem,3vw,2.8rem)] [font-variation-settings:'wdth'_80] transition-transform duration-500 [transition-timing-function:var(--ease-out)] group-hover:translate-x-2">
                     {next.title}
                   </span>
                 </span>
-                <span aria-hidden="true" className="font-display text-4xl leading-none text-accent">
+                <span aria-hidden="true" className="disp text-5xl text-tomato">
                   →
                 </span>
               </button>
@@ -212,13 +218,12 @@ export function CaseStudy({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            data-cursor="Close"
             aria-label="Close case study"
-            className="fixed right-5 top-5 z-10 flex h-12 items-center gap-3 rounded-full bg-[#f1eee8] pl-5 pr-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#0e0e10] sm:right-8 sm:top-6"
+            className="fixed right-4 top-4 z-10 flex h-12 items-center gap-3 rounded-full border-[3px] border-white bg-vinyl pl-5 pr-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-cream shadow-[0_8px_18px_-8px_rgb(0_0_0/0.5)] transition-transform duration-300 [transition-timing-function:var(--ease-out)] hover:rotate-2 sm:right-8 sm:top-6"
           >
             <span>Close</span>
-            <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-[#0e0e10] text-[#f1eee8]">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4">
+            <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-tomato text-vinyl">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M1 1l10 10M11 1L1 11" />
               </svg>
             </span>

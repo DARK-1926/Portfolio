@@ -22,9 +22,9 @@
 }
 
 /* Fixed palettes for panels that must not follow the page colour (cards, overlays) */
-.theme-cream { --bg: var(--cream); --fg: var(--ink); --lab: var(--ink); --accent: var(--tomato); background: var(--cream); color: var(--ink); }
-.theme-white { --bg: #fff; --fg: var(--ink); --lab: var(--ink); --accent: var(--tomato); background: #fff; color: var(--ink); }
-.theme-ink { --bg: var(--ink); --fg: var(--cream); --lab: var(--cream); --accent: var(--butter); background: var(--ink); color: var(--cream); }
+.theme-cream { --bg: var(--cream); --fg: var(--ink); --lab: var(--ink); --accent: var(--tomato); --muted: color-mix(in srgb, var(--ink) 72%, var(--cream)); --line: rgb(18 18 18 / 0.24); background: var(--cream); color: var(--ink); }
+.theme-white { --bg: #fff; --fg: var(--ink); --lab: var(--ink); --accent: var(--tomato); --muted: color-mix(in srgb, var(--ink) 72%, #fff); --line: rgb(18 18 18 / 0.24); background: #fff; color: var(--ink); }
+.theme-ink { --bg: var(--ink); --fg: var(--cream); --lab: var(--cream); --accent: var(--butter); --muted: color-mix(in srgb, var(--cream) 72%, var(--ink)); --line: rgb(243 238 228 / 0.28); background: var(--ink); color: var(--cream); }
 /* sections no longer paint a background: the page colour is animated underneath them */
 .ch-dark, .ch-paper { color: var(--fg); }
 

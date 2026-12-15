@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Text, useTexture } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import { useReducedMotion, type MotionValue } from "framer-motion";
 
 export interface WorkGalleryItem { title: string; image: string; index: number }
@@ -14,7 +14,6 @@ const PLANE_W = 3.76;
 const PLANE_H = 2.35; // 16:10 aspect
 const SPACING = 5.8;
 const ARC_RADIUS = 60;
-const INK = "#F1EEE8";
 
 const VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -43,27 +42,46 @@ const FRAGMENT_SHADER = /* glsl */ `
 
   void main() {
     vec2 centered = vUv - 0.5;
-    vec2 zoomedUv = centered / (1.0 + uHover * 0.065) + 0.5;
+    // sticker outline: rounded rectangle in height units (plane is 1.6 : 1)
+    vec2 p = centered * vec2(1.6, 1.0);
+    vec2 q = abs(p) - vec2(0.8, 0.5) + 0.075;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.075;
+    float alpha = 1.0 - smoothstep(-0.0025, 0.0025, d);
+    float ring = smoothstep(-0.034, -0.0315, d);
+
+    vec2 zoomedUv = centered / (1.0 + uHover * 0.06) * 0.93 + 0.5;
     // Velocity-proportional chromatic split, stronger near outer edges
     float edge = length(centered) * 0.6 + 0.4;
     vec2 shift = vec2(uVelocity * 0.0085 * edge, uVelocity * 0.0015 * edge);
-
     float r = texture2D(uTexture, clamp(zoomedUv + shift, 0.001, 0.999)).r;
     float g = texture2D(uTexture, clamp(zoomedUv, 0.001, 0.999)).g;
     float b = texture2D(uTexture, clamp(zoomedUv - shift, 0.001, 0.999)).b;
     vec3 color = vec3(r, g, b);
 
-    float vig = smoothstep(0.95, 0.35, length(centered));
-    color *= mix(0.88, 1.0, vig);
-    color *= mix(0.93, 1.07, uHover);
+    // white die-cut border; turns butter (#F5CF57) on hover
+    vec3 border = mix(vec3(1.0), vec3(0.96, 0.81, 0.34), uHover);
+    color = mix(color, border, ring);
 
-    // Subtle periwinkle (#8EA2FF) hairline border on hover
-    vec2 borderDist = 0.5 - abs(centered);
-    float border = 1.0 - smoothstep(0.003, 0.009, min(borderDist.x, borderDist.y));
-    color = mix(color, vec3(0.557, 0.635, 1.0), border * uHover * 0.55);
-
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(color, alpha);
     #include <colorspace_fragment>
+  }
+`;
+
+const SHADOW_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vec2 p = (vUv - 0.5) * vec2(1.92, 1.34);
+    vec2 q = abs(p) - vec2(0.8, 0.5) + 0.075;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.075;
+    gl_FragColor = vec4(0.0, 0.0, 0.0, (1.0 - smoothstep(-0.02, 0.15, d)) * 0.4);
+  }
+`;
+
+const SHADOW_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
@@ -122,8 +140,12 @@ function GalleryPlane({ item, positionIdx, count, velocityRef, reduced, onHover,
   });
 
   return (
-    <group position={pos} rotation={[0, rotY, 0]}>
-      <mesh
+    <group position={pos} rotation={[0, rotY, positionIdx % 2 ? 0.022 : -0.018]}>
+      <mesh position={[0.1, -0.14, -0.04]} renderOrder={0}>
+        <planeGeometry args={[PLANE_W * 1.2, PLANE_H * 1.34]} />
+        <shaderMaterial vertexShader={SHADOW_VERTEX} fragmentShader={SHADOW_FRAGMENT} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh renderOrder={1}
         onPointerOver={(e) => {
           e.stopPropagation();
           hoveredRef.current = true;
@@ -140,14 +162,8 @@ function GalleryPlane({ item, positionIdx, count, velocityRef, reduced, onHover,
         }}
       >
         <planeGeometry args={[PLANE_W, PLANE_H, 32, 20]} />
-        <shaderMaterial ref={matRef} uniforms={uniforms} vertexShader={VERTEX_SHADER} fragmentShader={FRAGMENT_SHADER} toneMapped={false} />
+        <shaderMaterial ref={matRef} uniforms={uniforms} vertexShader={VERTEX_SHADER} fragmentShader={FRAGMENT_SHADER} toneMapped={false} transparent />
       </mesh>
-      <Text position={[-PLANE_W * 0.5, -PLANE_H * 0.5 - 0.16, 0.02]} fontSize={0.125} letterSpacing={0.1} color={INK} fillOpacity={0.62} anchorX="left" anchorY="top">
-        {String(item.index + 1).padStart(2, "0")}
-      </Text>
-      <Text position={[-PLANE_W * 0.5 + 0.34, -PLANE_H * 0.5 - 0.145, 0.02]} fontSize={0.205} maxWidth={PLANE_W - 0.36} lineHeight={1.15} color={INK} anchorX="left" anchorY="top">
-        {item.title}
-      </Text>
     </group>
   );
 }

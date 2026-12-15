@@ -346,6 +346,7 @@ export function Display({
   const reduce = useReducedMotion()
   const { kin } = useView()
   const ref = useRef<HTMLElement>(null)
+  const shown = useInView(ref, { once: true, margin: "0px 0px -6% 0px" })
   const hover = useMotionValue(0)
   const hs = useSpring(hover, { stiffness: 220, damping: 22 })
   const zero = useMotionValue(0)
@@ -385,8 +386,7 @@ export function Display({
             className="block"
             style={reduce ? undefined : { fontVariationSettings: fvs }}
             initial={reduce ? false : { y: "108%" }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+            animate={shown ? { y: 0 } : undefined}
             transition={{ duration: 1, delay: i * 0.09, ease: EASE_OUT }}
           >
             {l}
