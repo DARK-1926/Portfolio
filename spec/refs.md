@@ -29,3 +29,10 @@ Agent-Reach web search (no logins). Ideas only; nothing is copied.
 10. **dev.to/kartiksabale/how-i-built-my-developer-portfolio-and-what-id-change-about-it-123d** (Dec 2026).
     Take: check that the real content (projects, story) is in the served HTML, not only built by JavaScript;
     be honest about project status ("not deployed", "team of 3"), which this site already does.
+11. **DesignRush interview with award juror Tim Beloglazov** (news.designrush.com/dviga-winning-website-design-tim-beloglazov-interview).
+    Take: one memorable idea through every screen (here: the sticker collage); pass the two-minute test
+    (what, for whom, why it matters); then speed, working interactions, mobile Core Web Vitals.
+12. **awwwards.com/sites/killian-herzer** (honorable mention). Take: a custom right-click menu with
+    "Download CV"; a cursor flashlight on the hero (we already tried this in v6).
+13. **DEV personality portfolios** (a radio, a walk-in house, a 3D desk, a Swiss-grid UX portfolio with an
+    affinity wall). Take: one playful, personal object is enough; ours is the draggable stickers.
