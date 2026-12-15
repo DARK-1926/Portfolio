@@ -120,7 +120,7 @@ export function TopBar() {
     <motion.header
       initial={{ y: -40, opacity: 0 }}
       animate={ready ? { y: 0, opacity: 1 } : undefined}
-      transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.2 }}
+      transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.1 }}
       className="fixed inset-x-0 top-0 z-50 text-[color:var(--lab)]"
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[color:var(--bg)] opacity-90 backdrop-blur-md" />

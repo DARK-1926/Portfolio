@@ -7,6 +7,7 @@ import { Experience } from "@/components/v5/experience"
 import { AlsoBuilt } from "@/components/v5/also-built"
 import { Recognition } from "@/components/v5/recognition"
 import { Stack } from "@/components/v5/stack"
+import { ContextMenu, Cuts, Grain, Hud, Intro } from "@/components/v5/film"
 import { Contact } from "@/components/v5/contact"
 
 export default function Page() {
@@ -15,6 +16,11 @@ export default function Page() {
       <SmoothScroll />
       <Sunset />
       <TopBar />
+      <Cuts />
+      <Hud />
+      <Grain />
+      <ContextMenu />
+      <Intro />
       <main className="overflow-x-clip">
         <Hero />
         <Statement />
