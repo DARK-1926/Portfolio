@@ -3,7 +3,7 @@
 import { useRef, useState } from "react"
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { alsoBuilt } from "@/lib/content"
-import { Display, EASE_OUT, Label, useCanHover, useMedia, useView, useReduce, Float } from "./kit"
+import { Display, EASE_OUT, Label, useCanHover, useMedia, useView, useReduce, useLive, Float } from "./kit"
 
 const rows = alsoBuilt.filter((a) => a.title !== "DevRhythm")
 
@@ -32,11 +32,14 @@ function Row({ r, i, dim, fine, onEnter }: { r: (typeof rows)[number]; i: number
   const zero = useMotionValue(0)
   const wide = useMedia("(min-width: 640px)")
   // phones: fixed width, so titles never reflow while scrolling
-  const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) => (wide ? 62 + 30 * Math.min(1, k * 0.6 + h) : 62))
+  const liRef = useRef<HTMLLIElement>(null)
+  const live = useLive(liRef)
+  const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) => (wide && live.current ? Math.round((62 + 30 * Math.min(1, k * 0.6 + h)) * 2) / 2 : 62))
   const fvs = useMotionTemplate`"wdth" ${w}`
   const isRepo = r.url.includes("github")
   return (
     <motion.li
+      ref={liRef}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -6% 0px" }}

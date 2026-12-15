@@ -123,7 +123,7 @@ export function TopBar() {
       transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.1 }}
       className="fixed inset-x-0 top-0 z-50 text-[color:var(--lab)]"
     >
-      <div aria-hidden="true" className="absolute inset-0 bg-[color:var(--bg)] opacity-90 backdrop-blur-md" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[color:var(--bg)] opacity-90" />
       <div className="relative mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8 lg:px-12">
         <a
           href="#top"

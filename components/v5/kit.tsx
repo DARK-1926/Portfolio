@@ -40,6 +40,25 @@ export function useReduce() {
 /** Shared pointer position, -1..1 on both axes. Floating layers read it for cursor parallax. */
 export const ptr = { x: motionValue(0), y: motionValue(0) }
 
+/** True while the element intersects the viewport (continuous, unlike once-only useInView). Read through a ref so no re-render. */
+export function useLive(ref: React.RefObject<Element | null>) {
+  const live = useRef(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === "undefined") {
+      live.current = true
+      return
+    }
+    const io = new IntersectionObserver(([e]) => (live.current = e.isIntersecting), { rootMargin: "80px 0px" })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref])
+  return live
+}
+
+/** Shared sprung pointer: one pair of springs for every floating sticker instead of two each. */
+export const sptr = { x: motionValue(0), y: motionValue(0) }
+
 export type Mode = "recruiter" | "engineer"
 type Ctx = { mode: Mode; setMode: (m: Mode) => void; ready: boolean; setReady: (b: boolean) => void; kin: MotionValue<number> | null }
 const C = createContext<Ctx>({ mode: "recruiter", setMode: () => {}, ready: false, setReady: () => {}, kin: null })
@@ -67,6 +86,16 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("pointermove", on)
   }, [])
   const kin = useSpring(speed, { stiffness: 140, damping: 15, mass: 0.6 })
+  const spx = useSpring(ptr.x, { stiffness: 60, damping: 18 })
+  const spy = useSpring(ptr.y, { stiffness: 60, damping: 18 })
+  useEffect(() => {
+    const a = spx.on("change", (v) => sptr.x.set(v))
+    const b = spy.on("change", (v) => sptr.y.set(v))
+    return () => {
+      a()
+      b()
+    }
+  }, [spx, spy])
   const value = useMemo(() => ({ mode, setMode, ready, setReady, kin: reduce ? null : kin }), [mode, ready, reduce, kin])
   return (
     <MotionConfig reducedMotion="user">
@@ -284,7 +313,11 @@ export function Display({
   const drift0 = useTransform(dp, [0, 1], ["-3.5%", "3.5%"])
   const drift1 = useTransform(dp, [0, 1], ["3.5%", "-3.5%"])
   const zero = useMotionValue(0)
-  const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) => MIN_W + (MAX_W - MIN_W) * Math.min(1, k + h * 0.8))
+  const live = useLive(ref)
+  // only the headings on screen re-flow their width; quantised to 0.5 so idle frames write nothing
+  const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) =>
+    live.current ? Math.round((MIN_W + (MAX_W - MIN_W) * Math.min(1, k + h * 0.8)) * 2) / 2 : MIN_W,
+  )
   const fvs = useMotionTemplate`"wdth" ${w}`
 
   useEffect(() => {
@@ -563,8 +596,9 @@ export function Float({
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
   const sy = useTransform(scrollYProgress, [0, 1], [rise, -rise])
   const sr = useTransform(scrollYProgress, [0, 1], [rot - 12, rot + 12])
-  const px = useSpring(useTransform(ptr.x, [-1, 1], [-18 * depth, 18 * depth]), { stiffness: 60, damping: 18 })
-  const py = useSpring(useTransform(ptr.y, [-1, 1], [-14 * depth, 14 * depth]), { stiffness: 60, damping: 18 })
+  const px = useTransform(sptr.x, [-1, 1], [-18 * depth, 18 * depth])
+  const py = useTransform(sptr.y, [-1, 1], [-14 * depth, 14 * depth])
+  const vis = useInView(ref, { margin: "100px 0px" })
   return (
     <motion.div
       ref={ref}
@@ -580,7 +614,7 @@ export function Float({
           transition={{ type: "spring", stiffness: 120, damping: 14, delay }}
         >
           <motion.div
-            animate={reduce ? undefined : { y: [0, -9 * depth - 4, 0], rotate: [0, 4, 0] }}
+            animate={reduce || !vis ? undefined : { y: [0, -9 * depth - 4, 0], rotate: [0, 4, 0] }}
             transition={{ duration: 4.5 + depth * 1.3, repeat: Infinity, ease: "easeInOut", delay: delay * 2 }}
           >
             <ShapeEl shape={shape} color={color} size={size} text={text} />
