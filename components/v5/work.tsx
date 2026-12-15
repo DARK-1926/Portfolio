@@ -31,8 +31,8 @@ export const caseItems: CaseItem[] = [
   devrhythm,
 ];
 
-const W = [24, 30, 22, 28, 25]; // panel widths in vw: varied on purpose
-const LIFT = [0, 7, -5, 5, -3]; // vertical drift in vh
+const W = [38, 44, 34, 42, 36]; // panel widths in vw: varied on purpose
+const LIFT = [0, 6, -5, 4, -3]; // vertical drift in vh
 const POS = ["10%", "30%", "0%", "50%", "20%"];
 
 function Caption({ c, i }: { c: CaseItem; i: number }) {
@@ -68,23 +68,18 @@ function Panel({ c, i, x, vw, onOpen }: { c: CaseItem; i: number; x: MotionValue
   const d = useTransform(x, (v) => Math.min(1, Math.abs(geo.left + geo.w / 2 + v - vw / 2) / (vw * 0.5)));
   const scale = useTransform(d, [0, 1], [1, 0.88]);
   const opacity = useTransform(d, [0, 1], [1, 0.5]);
-  // image drifts slower than its frame (depth), a restrained ~8% of the frame width
-  const ix = useTransform(x, (v) => ((geo.left + geo.w / 2 + v - vw / 2) / vw) * -geo.w * 0.12);
   return (
     <motion.div className="shrink-0" style={{ width: `${W[i % W.length]}vw`, scale, opacity, y: `${LIFT[i % LIFT.length]}vh` }}>
       <button ref={ref} type="button" onClick={() => onOpen(i)} aria-label={`Open case study: ${c.title}`} className="group block w-full text-left">
-        <span className="sticker block aspect-[3/4] w-full overflow-hidden rounded-[16px] bg-[#0c241c]" style={{ rotate: `${tilt(i, 0.35)}deg` }}>
-          <motion.span className="block h-full w-[136%] -translate-x-[8%]" style={{ x: ix }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={c.image}
-              alt=""
-              loading="lazy"
-              draggable={false}
-              style={{ objectPosition: `${POS[i % POS.length]} 0%` }}
-              className="h-full w-full object-cover transition-transform duration-[1400ms] [transition-timing-function:var(--ease-out)] group-hover:scale-[1.04]"
-            />
-          </motion.span>
+        <span className="sticker block aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#0c241c]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={c.image}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className="h-full w-full object-contain transition-transform duration-[1400ms] [transition-timing-function:var(--ease-out)] group-hover:scale-[1.03]"
+          />
         </span>
         <Caption c={c} i={i} />
       </button>
