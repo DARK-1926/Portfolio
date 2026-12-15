@@ -596,8 +596,11 @@ export function Float({
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
   const sy = useTransform(scrollYProgress, [0, 1], [rise, -rise])
   const sr = useTransform(scrollYProgress, [0, 1], [rot - 12, rot + 12])
-  const px = useTransform(sptr.x, [-1, 1], [-18 * depth, 18 * depth])
-  const py = useTransform(sptr.y, [-1, 1], [-14 * depth, 14 * depth])
+  const live = useLive(ref)
+  const last = useRef({ x: 0, y: 0 })
+  // follow the cursor only while on screen: offscreen stickers write no styles
+  const px = useTransform(sptr.x, (v) => (live.current ? (last.current.x = v * 18 * depth) : last.current.x))
+  const py = useTransform(sptr.y, (v) => (live.current ? (last.current.y = v * 14 * depth) : last.current.y))
   const vis = useInView(ref, { margin: "100px 0px" })
   return (
     <motion.div
