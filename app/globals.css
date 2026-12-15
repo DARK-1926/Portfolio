@@ -193,3 +193,8 @@ button:focus-visible {
 }
 .grain { animation: grain-boil 1s steps(1) infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+
+/* phone sticker bob: transform only, runs on the compositor */
+@keyframes float-bob { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, var(--bob, -10px), 0) rotate(4deg); } }
+.float-bob { animation: float-bob 5s ease-in-out infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .float-bob { animation: none; } }

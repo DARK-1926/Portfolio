@@ -79,7 +79,7 @@ const C = createContext<Ctx>({ mode: "recruiter", setMode: () => {}, ready: fals
 export function ViewProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("recruiter")
   const [ready, setReady] = useState(false)
-  const reduce = useReduce() || usePhone()
+  const reduce = useReduce()
   // Kinetic driver: scroll speed (0..1) read every frame (framer's useVelocity stops updating at rest),
   // then sprung so it overshoots a little and settles back to 0.
   const speed = useMotionValue(0)
@@ -316,23 +316,27 @@ export function Display({
   /** project screenshot that fills the letters on hover (background-clip: text) */
   fill?: string
 }) {
-  const reduce0 = useReduce()
+  const reduce = useReduce()
   const phone = usePhone()
-  const reduce = reduce0 || phone
+  const reduce0 = reduce
   const { kin } = useView()
   const ref = useRef<HTMLElement>(null)
   const shown = useInView(ref, { once: true, margin: "0px 0px -6% 0px" })
   const hover = useMotionValue(0)
   const hs = useSpring(hover, { stiffness: 220, damping: 22 })
   const { scrollYProgress: dp } = useScroll({ target: ref, offset: ["start end", "end start"] })
-  const drift0 = useTransform(dp, [0, 1], ["-3.5%", "3.5%"])
-  const drift1 = useTransform(dp, [0, 1], ["3.5%", "-3.5%"])
+  const amp = phone ? 1.75 : 3.5 // parallax drift at half amplitude on phones
+  const drift0 = useTransform(dp, [0, 1], [`${-amp}%`, `${amp}%`])
+  const drift1 = useTransform(dp, [0, 1], [`${amp}%`, `${-amp}%`])
+  const stretch = useRef(1.5)
   const zero = useMotionValue(0)
   const live = useLive(ref)
   // only the headings on screen re-flow their width; quantised to 0.5 so idle frames write nothing
   const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) =>
     live.current ? Math.round((MIN_W + (MAX_W - MIN_W) * Math.min(1, k + h * 0.8)) * 2) / 2 : MIN_W,
   )
+  // phones: the same stretch as a transform (scaleX) instead of font-variation, so nothing reflows
+  const sx = useTransform([kin ?? zero, hs], ([k]: number[]) => (live.current ? Math.round((1 + (stretch.current - 1) * Math.min(1, k)) * 100) / 100 : 1))
   const fvs = useMotionTemplate`"wdth" ${w}`
 
   useEffect(() => {
@@ -343,6 +347,8 @@ export function Display({
       const cap = parseFloat(getComputedStyle(el).fontSize)
       const widest = Math.max(...lines.map((l) => measureEm(l.toUpperCase(), MAX_W)))
       const cw = el.parentElement ? el.parentElement.clientWidth : el.clientWidth
+      const wl = lines.reduce((a, b) => (b.length > a.length ? b : a), "").toUpperCase()
+      stretch.current = measureEm(wl, MAX_W) / measureEm(wl, MIN_W)
       el.style.setProperty("--fs", `${Math.min(cap, (cw - 2) / widest / 1.015)}px`)
     }
     fit()
@@ -368,10 +374,10 @@ export function Display({
     >
       {lines.map((l, i) => (
         <span key={l} aria-hidden="true" className="relative block overflow-hidden whitespace-nowrap py-[0.03em] -my-[0.03em]">
-          <motion.span className="block" style={reduce ? undefined : { fontVariationSettings: fvs, x: i % 2 ? drift1 : drift0 }}>
+          <motion.span className="block" style={reduce ? undefined : phone ? { scaleX: sx, transformOrigin: "0% 50%", x: i % 2 ? drift1 : drift0 } : { fontVariationSettings: fvs, x: i % 2 ? drift1 : drift0 }}>
             <Letters text={l} shown={shown || reduce0} base={i * 0.1} />
           </motion.span>
-          {fill && !reduce && (
+          {fill && !reduce && !phone && (
             <motion.span
               className="pointer-events-none absolute inset-0 block bg-cover bg-no-repeat text-transparent opacity-0 transition-opacity duration-700 [-webkit-background-clip:text] [background-clip:text] [-webkit-text-fill-color:transparent] [.disp:hover_&]:opacity-100"
               style={{ fontVariationSettings: fvs, backgroundImage: `url(${fill})`, backgroundPosition: `50% ${20 + i * 40}%` }}
@@ -608,11 +614,12 @@ export function Float({
 }) {
   const reduce0 = useReduce()
   const phone = usePhone()
-  const reduce = reduce0 || phone
+  const reduce = reduce0
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
-  const sy = useTransform(scrollYProgress, [0, 1], [rise, -rise])
-  const sr = useTransform(scrollYProgress, [0, 1], [rot - 12, rot + 12])
+  const k = phone ? 0.5 : 1 // reduced parallax amplitude on phones
+  const sy = useTransform(scrollYProgress, [0, 1], [rise * k, -rise * k])
+  const sr = useTransform(scrollYProgress, [0, 1], [rot - 12 * k, rot + 12 * k])
   const live = useLive(ref)
   const last = useRef({ x: 0, y: 0 })
   // follow the cursor only while on screen: offscreen stickers write no styles
@@ -624,7 +631,7 @@ export function Float({
       ref={ref}
       aria-hidden="true"
       className={`pointer-events-none absolute ${front ? "z-30" : "z-0"} ${className}`}
-      style={reduce ? { rotate: rot } : { x: px, y: py }}
+      style={reduce ? { rotate: rot } : phone ? undefined : { x: px, y: py }}
     >
       <motion.div style={reduce ? undefined : { y: sy, rotate: sr }}>
         <motion.div
@@ -633,14 +640,62 @@ export function Float({
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           transition={{ type: "spring", stiffness: 120, damping: 14, delay }}
         >
-          <motion.div
-            animate={reduce || !vis ? undefined : { y: [0, -9 * depth - 4, 0], rotate: [0, 4, 0] }}
-            transition={{ duration: 4.5 + depth * 1.3, repeat: Infinity, ease: "easeInOut", delay: delay * 2 }}
-          >
-            <ShapeEl shape={shape} color={color} size={size} text={text} />
-          </motion.div>
+          {phone && !reduce ? (
+            // phones: the gentle bob is a CSS animation (compositor), paused while offscreen
+            <div
+              className="float-bob"
+              style={{ ["--bob" as string]: `${-9 * depth - 4}px`, animationDuration: `${4.5 + depth * 1.3}s`, animationDelay: `${delay * 2}s`, animationPlayState: vis ? "running" : "paused" }}
+            >
+              <ShapeEl shape={shape} color={color} size={size} text={text} />
+            </div>
+          ) : (
+            <motion.div
+              animate={reduce || !vis ? undefined : { y: [0, -9 * depth - 4, 0], rotate: [0, 4, 0] }}
+              transition={{ duration: 4.5 + depth * 1.3, repeat: Infinity, ease: "easeInOut", delay: delay * 2 }}
+            >
+              <ShapeEl shape={shape} color={color} size={size} text={text} />
+            </motion.div>
+          )}
         </motion.div>
       </motion.div>
     </motion.div>
   )
+}
+
+/**
+ * Pre-decodes images before their section arrives: lazy images inside a 1500px margin are switched to eager
+ * and decode()d off the critical path, so the first paint of a section never waits on image decode.
+ */
+export function Predecode() {
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return
+    const seen = new WeakSet<Element>()
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return
+          const img = e.target as HTMLImageElement
+          io.unobserve(img)
+          img.loading = "eager"
+          img.decoding = "async"
+          img.decode?.().catch(() => {})
+        }),
+      { rootMargin: "1500px 0px" },
+    )
+    const scan = () =>
+      document.querySelectorAll("main img").forEach((im) => {
+        if (!seen.has(im)) {
+          seen.add(im)
+          io.observe(im)
+        }
+      })
+    scan()
+    const mo = new MutationObserver(scan)
+    mo.observe(document.querySelector("main") ?? document.body, { childList: true, subtree: true })
+    return () => {
+      io.disconnect()
+      mo.disconnect()
+    }
+  }, [])
+  return null
 }
