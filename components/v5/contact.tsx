@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { links, person, profiles, skills } from "@/lib/content"
+import { Laptop3D } from "./laptop"
 import { FitLines, Label, Roll, scrollToId, tilt, useMedia, useReduce, Float } from "./kit"
 
 function Clock() {
@@ -165,6 +166,8 @@ export function Contact() {
           <Big i={2} href={links.github} tone="bg-cream text-vinyl" label="GitHub" word="Read code" />
           <Big i={3} href={links.resume} tone="bg-forest text-cream" label="Resume · PDF" word="Resume" />
         </div>
+
+        <Laptop3D />
 
         <div className="mt-[clamp(4.5rem,9vw,8rem)]">
           <Label className="mb-4">Coding profiles</Label>
