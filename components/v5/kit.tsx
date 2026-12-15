@@ -11,8 +11,9 @@ import {
 } from "react"
 import {
   animate,
-  motion,
+  MotionConfig,
   useAnimationFrame,
+  motion,
   useInView,
   useMotionTemplate,
   useMotionValue,
@@ -21,12 +22,19 @@ import {
   useSpring,
   useTransform,
   useVelocity,
-  wrap,
   type MotionValue,
 } from "framer-motion"
 
 export const EASE = [0.76, 0, 0.24, 1] as const
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const
+
+/** Reduced-motion preference, read after mount so server and first client render agree (no hydration mismatch). */
+export function useReduce() {
+  const r = useReducedMotion()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  return mounted && !!r
+}
 
 export type Mode = "recruiter" | "engineer"
 type Ctx = { mode: Mode; setMode: (m: Mode) => void; ready: boolean; setReady: (b: boolean) => void; kin: MotionValue<number> | null }
@@ -35,14 +43,25 @@ const C = createContext<Ctx>({ mode: "recruiter", setMode: () => {}, ready: fals
 export function ViewProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("recruiter")
   const [ready, setReady] = useState(false)
-  const reduce = useReducedMotion()
-  // Kinetic driver: scroll speed (0..1), sprung so it overshoots a little and settles back to 0 at rest.
-  const { scrollY } = useScroll()
-  const speed = useTransform(useVelocity(scrollY), (v) => Math.min(1, Math.abs(v) / 2600))
+  const reduce = useReduce()
+  // Kinetic driver: scroll speed (0..1) read every frame (framer's useVelocity stops updating at rest),
+  // then sprung so it overshoots a little and settles back to 0.
+  const speed = useMotionValue(0)
+  const prevY = useRef(0)
+  useAnimationFrame((_, delta) => {
+    const y = window.scrollY
+    const v = (Math.abs(y - prevY.current) / Math.max(delta, 1)) * 1000
+    prevY.current = y
+    speed.set(Math.min(1, v / 2600))
+  })
   const kin = useSpring(speed, { stiffness: 140, damping: 15, mass: 0.6 })
   useEffect(() => setReady(true), [])
   const value = useMemo(() => ({ mode, setMode, ready, setReady, kin: reduce ? null : kin }), [mode, ready, reduce, kin])
-  return <C.Provider value={value}>{children}</C.Provider>
+  return (
+    <MotionConfig reducedMotion="user">
+      <C.Provider value={value}>{children}</C.Provider>
+    </MotionConfig>
+  )
 }
 export const useView = () => useContext(C)
 
@@ -97,7 +116,6 @@ export function RollLink({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      data-cursor="Open"
       className={`roll-host inline-block ${className}`}
     >
       <Roll>{children}</Roll>
@@ -109,46 +127,9 @@ export function Label({ children, className = "" }: { children: ReactNode; class
   return <p className={`font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[color:var(--lab)] ${className}`}>{children}</p>
 }
 
-/** Magnetic wrapper: children follow the pointer within the element */
-export function Magnetic({
-  children,
-  strength = 0.35,
-  className = "",
-}: {
-  children: ReactNode
-  strength?: number
-  className?: string
-}) {
-  const reduce = useReducedMotion()
-  const ref = useRef<HTMLDivElement>(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const sx = useSpring(x, { stiffness: 200, damping: 14, mass: 0.5 })
-  const sy = useSpring(y, { stiffness: 200, damping: 14, mass: 0.5 })
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      style={reduce ? undefined : { x: sx, y: sy }}
-      onPointerMove={(e) => {
-        if (reduce || e.pointerType !== "mouse" || !ref.current) return
-        const r = ref.current.getBoundingClientRect()
-        x.set((e.clientX - (r.left + r.width / 2)) * strength)
-        y.set((e.clientY - (r.top + r.height / 2)) * strength)
-      }}
-      onPointerLeave={() => {
-        x.set(0)
-        y.set(0)
-      }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
 /** Count up numeric prefix of a string when scrolled into view ("72.6→23.5s", "27,375 t", "0.781") */
 export function CountUp({ value, className }: { value: string; className?: string }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true })
   const m = value.match(/^(\d[\d,]*\.?\d*)(.*)$/)
@@ -180,84 +161,6 @@ export function CountUp({ value, className }: { value: string; className?: strin
   )
 }
 
-/** Line-mask reveal */
-export function MaskLines({
-  lines,
-  className,
-  as: Tag = "h2",
-  delay = 0,
-  immediate = false,
-}: {
-  lines: ReactNode[]
-  className?: string
-  as?: "h1" | "h2" | "h3" | "p"
-  delay?: number
-  immediate?: boolean
-}) {
-  const reduce = useReducedMotion()
-  const { ready } = useView()
-  const anim = (i: number) => ({
-    initial: reduce ? false : ({ y: "112%" } as const),
-    ...(immediate
-      ? { animate: ready || reduce ? { y: 0 } : undefined }
-      : { whileInView: { y: 0 }, viewport: { once: true, margin: "0px 0px -8% 0px" } }),
-    transition: { duration: 1.1, delay: delay + i * 0.1, ease: EASE_OUT },
-  })
-  return (
-    <Tag className={className}>
-      {lines.map((l, i) => (
-        <span key={i} className="-mb-[0.16em] block overflow-hidden pb-[0.16em]">
-          <motion.span className="block" {...anim(i)}>
-            {l}
-          </motion.span>
-        </span>
-      ))}
-    </Tag>
-  )
-}
-
-/** Horizontal marquee whose speed reacts to scroll velocity and flips with direction */
-export function VelocityMarquee({
-  children,
-  base = -1.2,
-  className = "",
-  gap = "0",
-}: {
-  children: ReactNode
-  base?: number
-  className?: string
-  gap?: string
-}) {
-  const reduce = useReducedMotion()
-  const { scrollY } = useScroll()
-  const vel = useVelocity(scrollY)
-  const smooth = useSpring(vel, { damping: 50, stiffness: 400 })
-  const factor = useTransform(smooth, [0, 1000], [0, 5], { clamp: false })
-  const x = useMotionValue(0)
-  const dir = useRef(1)
-  const xp = useTransform(x, (v) => `${wrap(-25, 0, v)}%`)
-  useAnimationFrame((_, delta) => {
-    if (reduce) return
-    let move = dir.current * base * (delta / 1000)
-    const f = factor.get()
-    if (f < 0) dir.current = -1
-    else if (f > 0) dir.current = 1
-    move += dir.current * move * f
-    x.set(x.get() + move)
-  })
-  return (
-    <div className={`overflow-hidden whitespace-nowrap ${className}`}>
-      <motion.div className="flex w-max" style={{ x: xp, gap }}>
-        {[0, 1, 2, 3].map((k) => (
-          <div key={k} className="flex shrink-0 items-center" style={{ gap }} aria-hidden={k > 0}>
-            {children}
-          </div>
-        ))}
-      </motion.div>
-    </div>
-  )
-}
-
 export function ModeToggle({ className = "", fixed = false }: { className?: string; fixed?: boolean }) {
   const { mode, setMode } = useView()
   // fixed: always ink-on-cream (inside the case study panel); otherwise follows the page colour
@@ -266,7 +169,7 @@ export function ModeToggle({ className = "", fixed = false }: { className?: stri
     <div
       role="group"
       aria-label="Audience view"
-      className={`relative inline-flex h-11 items-stretch rounded-full border-2 p-0.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] sm:text-[11px] ${edge} ${className}`}
+      className={`relative inline-flex h-11 items-stretch rounded-full border-2 p-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] sm:text-[11px] sm:tracking-[0.1em] ${edge} ${className}`}
     >
       {(["recruiter", "engineer"] as const).map((m) => (
         <button
@@ -274,7 +177,7 @@ export function ModeToggle({ className = "", fixed = false }: { className?: stri
           type="button"
           aria-pressed={mode === m}
           onClick={() => setMode(m)}
-          className="relative min-w-[44px] rounded-full px-2.5 sm:px-3.5"
+          className="relative min-w-[40px] rounded-full px-2 sm:min-w-[44px] sm:px-3.5"
         >
           {mode === m && (
             <motion.span
@@ -305,7 +208,7 @@ export function measureEm(text: string, wdth: number) {
     probe = document.createElement("span")
     probe.setAttribute("aria-hidden", "true")
     probe.className = "disp-fit"
-    probe.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;font-size:100px"
+    probe.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;font-size:100px;transition:none"
     document.body.appendChild(probe)
   }
   probe.style.fontVariationSettings = `"wdth" ${wdth}`
@@ -343,7 +246,7 @@ export function Display({
   max?: string
   ariaLabel?: string
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const { kin } = useView()
   const ref = useRef<HTMLElement>(null)
   const shown = useInView(ref, { once: true, margin: "0px 0px -6% 0px" })
@@ -365,9 +268,13 @@ export function Display({
     }
     fit()
     document.fonts?.ready.then(fit)
+    document.fonts?.addEventListener?.("loadingdone", fit)
     const ro = new ResizeObserver(fit)
     if (el.parentElement) ro.observe(el.parentElement)
-    return () => ro.disconnect()
+    return () => {
+      ro.disconnect()
+      document.fonts?.removeEventListener?.("loadingdone", fit)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines.join("|")])
 
@@ -385,7 +292,7 @@ export function Display({
           <motion.span
             className="block"
             style={reduce ? undefined : { fontVariationSettings: fvs }}
-            initial={reduce ? false : { y: "108%" }}
+            initial={{ y: "108%" }}
             animate={shown ? { y: 0 } : undefined}
             transition={{ duration: 1, delay: i * 0.09, ease: EASE_OUT }}
           >
@@ -417,7 +324,7 @@ export function FitLines({
   onFit?: (fontPx: number) => void
   wdthRange?: [number, number]
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const { ready } = useView()
   const ref = useRef<HTMLElement>(null)
   const [fit, setFit] = useState<{ fs: number; w: number[] } | null>(null)
@@ -448,9 +355,13 @@ export function FitLines({
     }
     run()
     document.fonts?.ready.then(run)
+    document.fonts?.addEventListener?.("loadingdone", run)
     const ro = new ResizeObserver(run)
     ro.observe(host)
-    return () => ro.disconnect()
+    return () => {
+      ro.disconnect()
+      document.fonts?.removeEventListener?.("loadingdone", run)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines.join("|"), gutter])
   return (
@@ -464,8 +375,8 @@ export function FitLines({
         <span key={l} aria-hidden="true" className="block overflow-hidden py-[0.03em] -my-[0.03em]">
           <motion.span
             className="block"
-            style={{ fontVariationSettings: `"wdth" ${fit ? fit.w[i].toFixed(1) : 100}` }}
-            initial={reduce ? false : { y: "108%" }}
+            style={{ fontVariationSettings: `"wdth" ${fit?.w[i] != null ? fit.w[i].toFixed(1) : 100}` }}
+            initial={{ y: "108%" }}
             animate={ready && fit ? { y: 0 } : undefined}
             transition={{ duration: 1.1, delay: 0.1 + i * 0.1, ease: EASE_OUT }}
           >

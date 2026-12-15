@@ -5,14 +5,13 @@ import dynamic from "next/dynamic";
 import {
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
 import { alsoBuilt, featured } from "@/lib/content";
 import { CaseStudy, type CaseItem } from "./case-study";
 import { AnimatePresence } from "framer-motion";
-import { Display, EASE_OUT, Label, tilt } from "./kit";
+import { Display, EASE_OUT, Label, tilt, useReduce } from "./kit";
 
 const WorkGallery = dynamic(() => import("./work-gallery"), {
   ssr: false,
@@ -65,7 +64,7 @@ function MobileList({ onOpen }: { onOpen: (i: number) => void }) {
               />
               <span className="mt-5 flex items-end justify-between gap-4">
                 <span className="disp text-[2.1rem] [font-variation-settings:'wdth'_78]">{c.title}</span>
-                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-[color:var(--lab)]">
+                <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium tracking-[0.14em] text-[color:var(--lab)]">
                   {String(i + 1).padStart(2, "0")} / {String(caseItems.length).padStart(2, "0")}
                 </span>
               </span>
@@ -81,7 +80,7 @@ function MobileList({ onOpen }: { onOpen: (i: number) => void }) {
 }
 
 export function Work() {
-  const reduce = useReducedMotion();
+  const reduce = useReduce();
   const [canvas, setCanvas] = useState<boolean | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [active, setActive] = useState(0);
@@ -104,7 +103,7 @@ export function Work() {
     setActive(Math.min(n - 1, Math.max(0, Math.round(v * (n - 1))))),
   );
   const close = useCallback(() => setOpen(null), []);
-  const headFade = useTransform(scrollYProgress, [0, 0.06], [1, 0]);
+  const headFade = useTransform(scrollYProgress, [0, 0.035], [1, 0]);
   const items = caseItems.map((c, i) => ({
     title: c.title,
     image: c.image,
@@ -112,7 +111,7 @@ export function Work() {
   }));
 
   return (
-    <section id="work" data-sun="#11392C" data-acc="#F5CF57" className="ch-dark relative">
+    <section id="work" data-sun="#11392C" data-acc="#F5CF57" className="relative">
       <ol className="sr-only" aria-label="Selected projects">
         {caseItems.map((c) => (
           <li key={c.title}>

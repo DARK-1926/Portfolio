@@ -1,9 +1,9 @@
 "use client"
 
 import { useRef, type RefObject } from "react"
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { motion, useScroll, useTransform } from "framer-motion"
 import { experience, links, openSource } from "@/lib/content"
-import { CountUp, Display, Label, RollLink, tilt } from "./kit"
+import { CountUp, Display, Label, RollLink, tilt, useReduce } from "./kit"
 
 type Item = {
   role: string
@@ -46,7 +46,7 @@ function StackCard({
   nextRef?: RefObject<HTMLDivElement | null>
   wrapRef: RefObject<HTMLDivElement | null>
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const last = i === n - 1
   const { scrollYProgress } = useScroll({ target: nextRef, offset: ["start end", "start 20%"] })
   const scale = useTransform(scrollYProgress, [0, 1], [1, last || reduce ? 1 : 0.95])

@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import type { Featured } from "@/lib/content"
-import { CountUp, EASE, EASE_OUT, Label, ModeToggle, RollLink, tilt, useView } from "./kit"
+import { CountUp, EASE, EASE_OUT, Label, ModeToggle, RollLink, tilt, useView, useReduce } from "./kit"
 
 export type CaseItem = Featured & { image: string }
 
@@ -107,7 +107,7 @@ export function CaseStudy({
   onClose: () => void
   onNav: (i: number) => void
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const closeRef = useRef<HTMLButtonElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const open = index !== null
@@ -162,7 +162,7 @@ export function CaseStudy({
             <div className="relative flex items-center bg-forest p-5 pt-24 sm:p-8 sm:pt-28 lg:h-full lg:p-14">
               <motion.div
                 key={f.image}
-                initial={reduce ? false : { scale: 0.8, rotate: -9, opacity: 0 }}
+                initial={{ scale: 0.8, rotate: -9, opacity: 0 }}
                 animate={{ scale: 1, rotate: -1.5, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 150, damping: 17, delay: 0.25 }}
                 className="sticker relative aspect-[16/10] w-full overflow-hidden rounded-[22px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]"
@@ -185,7 +185,7 @@ export function CaseStudy({
               </div>
               <motion.h2
                 key={f.title}
-                initial={reduce ? false : { opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.35 }}
                 className="disp mb-12 text-[clamp(2.7rem,5.2vw,5.4rem)] [font-variation-settings:'wdth'_80]"

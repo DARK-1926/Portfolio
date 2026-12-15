@@ -1,9 +1,9 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion"
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { alsoBuilt } from "@/lib/content"
-import { Display, EASE_OUT, Label, tilt, useCanHover, useView } from "./kit"
+import { Display, EASE_OUT, Label, useCanHover, useMedia, useView, useReduce } from "./kit"
 
 const rows = alsoBuilt.filter((a) => a.title !== "DevRhythm")
 
@@ -25,17 +25,19 @@ function Thumb({ row }: { row: (typeof rows)[number] }) {
 }
 
 function Row({ r, i, dim, fine, onEnter }: { r: (typeof rows)[number]; i: number; dim: boolean; fine: boolean; onEnter: () => void }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const { kin } = useView()
   const hover = useMotionValue(0)
   const hs = useSpring(hover, { stiffness: 220, damping: 22 })
   const zero = useMotionValue(0)
-  const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) => 62 + 30 * Math.min(1, k * 0.6 + h))
+  const wide = useMedia("(min-width: 640px)")
+  // phones: fixed width, so titles never reflow while scrolling
+  const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) => (wide ? 62 + 30 * Math.min(1, k * 0.6 + h) : 62))
   const fvs = useMotionTemplate`"wdth" ${w}`
   const isRepo = r.url.includes("github")
   return (
     <motion.li
-      initial={reduce ? false : { opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -6% 0px" }}
       transition={{ duration: 0.9, ease: EASE_OUT, delay: i * 0.04 }}
@@ -50,18 +52,18 @@ function Row({ r, i, dim, fine, onEnter }: { r: (typeof rows)[number]; i: number
         href={r.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="group grid w-full grid-cols-[2.2rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-6 transition-opacity duration-300 sm:grid-cols-[3.2rem_minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:gap-x-6 sm:py-8"
+        className="group grid w-full grid-cols-[2.2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-6 transition-opacity duration-300 sm:grid-cols-[3.2rem_minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:gap-x-6 sm:gap-y-0 sm:py-8"
         style={{ opacity: dim ? 0.32 : 1 }}
       >
         <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted">{String(i + 1).padStart(2, "0")}</span>
         <motion.span
-          className="disp block text-[clamp(2.1rem,4.4vw,4.5rem)] whitespace-nowrap"
+          className="disp block text-[clamp(2.1rem,4.4vw,4.5rem)] sm:whitespace-nowrap"
           style={reduce ? { fontVariationSettings: "'wdth' 80" } : { fontVariationSettings: fvs }}
         >
           {r.title}
         </motion.span>
-        <span className="order-last col-span-3 col-start-1 max-w-[30rem] text-[15.5px] leading-snug text-muted sm:order-none sm:col-span-1 sm:col-start-auto">{r.line}</span>
-        <span className="flex items-center gap-3 justify-self-end">
+        <span className="col-start-2 max-w-[30rem] text-[15.5px] leading-snug text-muted sm:col-start-auto">{r.line}</span>
+        <span className="col-start-2 flex items-center gap-3 justify-self-start sm:col-start-auto sm:justify-self-end">
           {!fine && r.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={r.image} alt="" loading="lazy" className="h-11 w-[4.4rem] -rotate-3 rounded-md border-[3px] border-white object-cover object-top shadow-[0_6px_12px_-6px_rgb(0_0_0/0.6)]" />
@@ -77,7 +79,7 @@ function Row({ r, i, dim, fine, onEnter }: { r: (typeof rows)[number]; i: number
 
 export function AlsoBuilt() {
   const fine = useCanHover()
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const [hover, setHover] = useState<number | null>(null)
   const [drops, setDrops] = useState<Drop[]>([])
   const last = useRef({ x: -999, y: -999 })

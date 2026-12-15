@@ -1,9 +1,9 @@
 "use client"
 
 import { useRef } from "react"
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion"
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion"
 import { education, person } from "@/lib/content"
-import { Label, tilt } from "./kit"
+import { Label, tilt, useReduce } from "./kit"
 
 type Tok = { t: string; em?: boolean } | { img: string; k: number }
 const TOKENS: Tok[] = [
@@ -21,9 +21,10 @@ const TOKENS: Tok[] = [
 ]
 
 // split multi-word tokens so each word reveals on its own
-const WORDS = TOKENS.flatMap((tk) => ("t" in tk ? tk.t.split(" ").map((w) => ({ t: w, em: tk.em })) : [tk]))
+type Word = { t: string; em?: boolean } | { img: string; k: number }
+const WORDS: Word[] = TOKENS.flatMap((tk): Word[] => ("t" in tk ? tk.t.split(" ").map((w) => ({ t: w, em: tk.em })) : [tk]))
 
-function Piece({ w, i, n, p, reduce }: { w: (typeof WORDS)[number]; i: number; n: number; p: MotionValue<number>; reduce: boolean | null }) {
+function Piece({ w, i, n, p, reduce }: { w: Word; i: number; n: number; p: MotionValue<number>; reduce: boolean | null }) {
   const a = i / n
   const b = Math.min(1, a + 1.6 / n)
   const o = useTransform(p, [a, b], [0.16, 1])
@@ -51,7 +52,7 @@ function Piece({ w, i, n, p, reduce }: { w: (typeof WORDS)[number]; i: number; n
 }
 
 export function Statement() {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const ref = useRef<HTMLParagraphElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.5"] })
   const n = WORDS.length

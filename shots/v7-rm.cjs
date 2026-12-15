@@ -1,0 +1,12 @@
+const { chromium } = require('D:/Harness Hackathons/tools/demo/node_modules/playwright-core')
+;(async () => {
+  const b = await chromium.launch({ channel: 'chrome' })
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message))
+  await p.goto('http://localhost:3007', { waitUntil: 'load' }); await p.waitForTimeout(2500)
+  await p.screenshot({ path: 'D:/portfolio-v2/shots/rm0.png' })
+  await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(1200)
+  await p.screenshot({ path: 'D:/portfolio-v2/shots/rm1.png' })
+  console.log(errs)
+  await b.close()
+})()

@@ -1,9 +1,9 @@
 "use client"
 
 import { useRef, type ReactNode } from "react"
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion"
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion"
 import { links, person } from "@/lib/content"
-import { FitLines, scrollToId, useMedia, useView } from "./kit"
+import { FitLines, scrollToId, useMedia, useView, useReduce } from "./kit"
 
 type Spec = {
   text: ReactNode
@@ -38,7 +38,7 @@ const STICKERS: Spec[] = [
 ]
 
 function StickerEl({ s, i, canDrag, progress }: { s: Spec; i: number; canDrag: boolean; progress: MotionValue<number> }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const { ready } = useView()
   const y = useTransform(progress, [0, 1], [0, reduce ? 0 : s.depth])
   return (
@@ -50,7 +50,7 @@ function StickerEl({ s, i, canDrag, progress }: { s: Spec; i: number; canDrag: b
         dragTransition={{ bounceStiffness: 260, bounceDamping: 16 }}
         whileDrag={{ scale: 1.1, rotate: 0, zIndex: 40 }}
         whileHover={canDrag ? { scale: 1.05 } : undefined}
-        initial={reduce ? false : { scale: 0.55, rotate: s.rot + (i % 2 ? 22 : -22), opacity: 0 }}
+        initial={{ scale: 0.55, rotate: s.rot + (i % 2 ? 22 : -22), opacity: 0 }}
         animate={ready || reduce ? { scale: 1, rotate: s.rot, opacity: 1 } : undefined}
         transition={{ type: "spring", stiffness: 320, damping: 17, delay: reduce ? 0 : 0.55 + i * 0.07 }}
         className={`sticker select-none whitespace-nowrap font-mono font-bold uppercase tracking-[0.08em] ${s.cls} ${canDrag ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
@@ -70,7 +70,7 @@ function StickerEl({ s, i, canDrag, progress }: { s: Spec; i: number; canDrag: b
 }
 
 export function Hero() {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   const { ready } = useView()
   const ref = useRef<HTMLElement>(null)
   const canDrag = useMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)")
@@ -97,7 +97,7 @@ export function Hero() {
         style={{ y: yPort }}
       >
         <motion.div
-          initial={reduce ? false : { scale: 0.7, rotate: -18, opacity: 0, y: 40 }}
+          initial={{ scale: 0.7, rotate: -18, opacity: 0, y: 40 }}
           animate={ready || reduce ? { scale: 1, rotate: -4, opacity: 1, y: 0 } : undefined}
           transition={{ type: "spring", stiffness: 160, damping: 17, delay: 0.35 }}
           style={{ rotate: reduce ? -4 : rPort }}
@@ -123,7 +123,7 @@ export function Hero() {
       <div className="absolute inset-x-0 bottom-0 z-30 mx-auto flex max-w-[1800px] flex-col gap-4 px-[3.5vw] pb-5 sm:flex-row sm:items-end sm:justify-between sm:pb-7">
         <motion.div
           className="flex gap-3"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={ready || reduce ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.9, delay: 1.0, ease: [0.16, 1, 0.3, 1] }}
         >
@@ -144,8 +144,8 @@ export function Hero() {
           </a>
         </motion.div>
         <motion.p
-          className="max-w-[42ch] font-mono text-[11px] font-medium uppercase leading-[1.7] tracking-[0.12em] text-[color:var(--lab)] sm:text-right"
-          initial={reduce ? false : { opacity: 0 }}
+          className="max-w-[64ch] font-mono text-[11px] font-medium uppercase leading-[1.7] tracking-[0.12em] text-[color:var(--lab)] sm:text-right"
+          initial={{ opacity: 0 }}
           animate={ready || reduce ? { opacity: 1 } : undefined}
           transition={{ duration: 0.9, delay: 1.15 }}
         >

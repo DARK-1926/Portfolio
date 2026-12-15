@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AnimatePresence, cancelFrame, frame, motion, useReducedMotion } from "framer-motion"
+import { AnimatePresence, cancelFrame, frame, motion } from "framer-motion"
 import Lenis from "lenis"
 import { links, person } from "@/lib/content"
-import { EASE, EASE_OUT, ModeToggle, Roll, SECTIONS, scrollToId, useView } from "./kit"
+import { EASE, EASE_OUT, ModeToggle, Roll, SECTIONS, scrollToId, useView, useReduce } from "./kit"
 
 export function SmoothScroll() {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   useEffect(() => {
     if (reduce) return
     const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 })
@@ -44,7 +44,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
  * blended luminance, so text is always readable and sections never paint their own background.
  */
 export function Sunset() {
-  const reduce = useReducedMotion()
+  const reduce = useReduce()
   useEffect(() => {
     const root = document.documentElement
     let raf = 0
@@ -124,11 +124,11 @@ export function TopBar() {
       className="fixed inset-x-0 top-0 z-50 text-[color:var(--lab)]"
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[color:var(--bg)] opacity-90 backdrop-blur-md" />
-      <div className="relative mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
+      <div className="relative mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8 lg:px-12">
         <a
           href="#top"
           onClick={go("top")}
-          className="disp-fit roll-host inline-block min-h-11 content-center text-[22px] leading-none [font-variation-settings:'wdth'_80] sm:text-[26px]"
+          className="disp-fit roll-host inline-block min-h-11 content-center text-[18px] leading-none [font-variation-settings:'wdth'_78] sm:text-[26px]"
           aria-label={`${person.name}, back to top`}
         >
           <Roll>{person.name}</Roll>

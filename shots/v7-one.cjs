@@ -8,7 +8,7 @@ const { chromium } = require('D:/Harness Hackathons/tools/demo/node_modules/play
   await p.goto('http://localhost:3007', { waitUntil: 'load', timeout: 90000 })
   await p.waitForTimeout(3500)
   let y = 0
-  if (at.startsWith('id:')) y = await p.evaluate((id) => document.getElementById(id).getBoundingClientRect().top + scrollY, at.slice(3))
+  if (at.startsWith('id:')) { const [id, off] = at.slice(3).split('~'); y = (await p.evaluate((id) => document.getElementById(id).getBoundingClientRect().top + scrollY, id)) + (+off || 0) }
   else y = +at
   const steps = 6
   for (let k = 1; k <= steps; k++) { await p.evaluate((v) => scrollTo(0, v), Math.round(y * k / steps)); await p.waitForTimeout(70) }
