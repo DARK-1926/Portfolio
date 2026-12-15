@@ -56,6 +56,8 @@ function Tv({ c, i, ears, onOpen, onHover }: { c: CaseItem; i: number; ears?: bo
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={c.image} alt="" loading="lazy" draggable={false} className="crt-screen absolute inset-0 h-full w-full object-cover object-left-top" />
           <span aria-hidden="true" className="crt-dim pointer-events-none absolute inset-0 bg-[#06100c]" />
+          <span aria-hidden="true" className="crt-static pointer-events-none absolute -inset-[15%]" />
+          <span aria-hidden="true" className="crt-ch pointer-events-none absolute right-2.5 top-2 font-mono text-[11px] font-bold tracking-[0.1em] text-[#7dff9c]">{ch(i)}</span>
           <span aria-hidden="true" className="crt-lines pointer-events-none absolute inset-0" />
           <span aria-hidden="true" className="crt-beam pointer-events-none absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-white" />
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_at_30%_15%,rgb(255_255_255/0.2),transparent_55%)] shadow-[inset_0_0_30px_rgb(0_0_0/0.65)]" />

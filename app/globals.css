@@ -198,3 +198,30 @@ button:focus-visible {
 @keyframes float-bob { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, var(--bob, -10px), 0) rotate(4deg); } }
 .float-bob { animation: float-bob 5s ease-in-out infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .float-bob { animation: none; } }
+
+/* TV static burst + channel number flash when a set is switched on (~180ms, opacity/transform only) */
+@keyframes crt-static {
+  0% { opacity: 0.95; transform: translate3d(0, 0, 0); }
+  34% { opacity: 0.85; transform: translate3d(-9%, 6%, 0); }
+  67% { opacity: 0.7; transform: translate3d(7%, -8%, 0); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0); }
+}
+@keyframes crt-ch { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+.crt-static { opacity: 0; background-image: url(/grain.png); background-size: 96px 96px; }
+.crt-ch { opacity: 0; text-shadow: 0 0 6px rgb(125 255 156 / 0.7); }
+.crt:hover .crt-static, .crt:focus-visible .crt-static { animation: crt-static 0.18s steps(3, jump-none) 1; }
+.crt:hover .crt-ch, .crt:focus-visible .crt-ch { animation: crt-ch 0.24s steps(1) 1; }
+@media (prefers-reduced-motion: reduce) { .crt-static, .crt-ch { animation: none !important; } }
+
+/* sticker slapped onto the page by a click: drop, bounce, hold, fade */
+@keyframes slap {
+  0% { transform: scale(2.4) rotate(calc(var(--r) * 2)); opacity: 0; }
+  14% { transform: scale(0.86) rotate(var(--r)); opacity: 1; }
+  24% { transform: scale(1.1) rotate(var(--r)); }
+  34% { transform: scale(0.97) rotate(var(--r)); }
+  44%, 78% { transform: scale(1) rotate(var(--r)); opacity: 1; }
+  100% { transform: scale(1) rotate(var(--r)); opacity: 0; }
+}
+.slap { animation: slap 2.4s linear forwards; will-change: transform, opacity; }
+@keyframes slap-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.slap-still { transform: rotate(var(--r)); animation: slap-fade 2.4s linear forwards; }
