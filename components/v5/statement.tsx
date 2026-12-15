@@ -3,27 +3,49 @@
 import { useRef } from "react"
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion"
 import { education, person } from "@/lib/content"
-import { Label } from "./kit"
+import { Label, tilt } from "./kit"
 
-// [text, emphasised]
-const TOKENS: [string, boolean][] = [
-  ["Dual-degree", false], ["student", false], ["building", false],
-  ["Python backends", true], ["and", false], ["LLM features.", true],
-  ["B.Tech", false], ["CSE", false], ["at", false], ["IIIT Dharwad", true],
-  [`(CGPA ${education[0].score.replace("CGPA ", "")}),`, false], ["BS", false], ["Data Science", false], ["at", false], ["IIT Madras", true],
-  [`(GPA ${education[1].score.replace("GPA ", "")}).`, false],
-  ["Looking", false], ["for", false], ["an", false], ["internship", false], ["where", false], ["I", false], ["own", false],
-  ["features", false], ["end", true], ["to", true], ["end.", true],
+type Tok = { t: string; em?: boolean } | { img: string; k: number }
+const TOKENS: Tok[] = [
+  ...["Dual-degree", "student", "building"].map((t) => ({ t })),
+  { img: "/work/jobmatch.jpg", k: 0 },
+  { t: "Python backends", em: true }, { t: "and" }, { img: "/work/aetheris.jpg", k: 1 }, { t: "LLM features.", em: true },
+  ...["B.Tech", "CSE", "at"].map((t) => ({ t })), { t: "IIIT Dharwad", em: true },
+  { t: `(CGPA ${education[0].score.replace("CGPA ", "")}),` },
+  { img: "/work/rtos.jpg", k: 2 },
+  ...["BS", "Data", "Science", "at"].map((t) => ({ t })), { t: "IIT Madras", em: true },
+  { t: `(GPA ${education[1].score.replace("GPA ", "")}).` },
+  ...["Looking", "for", "an", "internship", "where", "I", "own", "features"].map((t) => ({ t })),
+  { img: "/work/kerala.jpg", k: 3 },
+  { t: "end to end.", em: true },
 ]
 
-function Word({ t, i, n, p, em }: { t: string; i: number; n: number; p: MotionValue<number>; em: boolean }) {
+// split multi-word tokens so each word reveals on its own
+const WORDS = TOKENS.flatMap((tk) => ("t" in tk ? tk.t.split(" ").map((w) => ({ t: w, em: tk.em })) : [tk]))
+
+function Piece({ w, i, n, p, reduce }: { w: (typeof WORDS)[number]; i: number; n: number; p: MotionValue<number>; reduce: boolean | null }) {
   const a = i / n
-  const b = Math.min(1, a + 1.4 / n)
-  const o = useTransform(p, [a, b], [0.14, 1])
-  const y = useTransform(p, [a, b], [6, 0])
+  const b = Math.min(1, a + 1.6 / n)
+  const o = useTransform(p, [a, b], [0.16, 1])
+  const y = useTransform(p, [a, b], [8, 0])
+  const s = useTransform(p, [a, b], [0.7, 1])
+  if ("img" in w) {
+    return (
+      <motion.span
+        aria-hidden="true"
+        style={reduce ? undefined : { opacity: o, scale: s }}
+        className="mx-[0.12em] inline-block h-[0.78em] w-[1.25em] -translate-y-[0.06em] overflow-hidden rounded-[0.14em] border-[0.07em] border-white align-middle shadow-[0_6px_14px_-6px_rgb(0_0_0/0.4)]"
+      >
+        <span className="block h-full w-full" style={{ transform: `rotate(${tilt(w.k, 0.9)}deg) scale(1.2)` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={w.img} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+        </span>
+      </motion.span>
+    )
+  }
   return (
-    <motion.span style={{ opacity: o, y }} className={`mr-[0.26em] inline-block ${em ? "italic text-accent" : ""}`}>
-      {t}
+    <motion.span style={reduce ? undefined : { opacity: o, y }} className={`mr-[0.24em] inline-block ${w.em ? "text-[color:var(--accent)]" : ""}`}>
+      {w.t}
     </motion.span>
   )
 }
@@ -31,33 +53,24 @@ function Word({ t, i, n, p, em }: { t: string; i: number; n: number; p: MotionVa
 export function Statement() {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLParagraphElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.82", "end 0.45"] })
-  const n = TOKENS.reduce((a, [t]) => a + t.split(" ").length, 0)
-  let idx = 0
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.5"] })
+  const n = WORDS.length
+  const text = WORDS.map((w) => ("t" in w ? w.t : "")).filter(Boolean).join(" ")
   return (
-    <section id="intro" data-sun="#F3EEE4" data-acc="#E8452C" className="ch-paper relative px-5 pb-[clamp(5rem,12vw,11rem)] pt-[clamp(3rem,6vw,6rem)] sm:px-8 lg:px-12">
-      <div className="mx-auto grid max-w-[1800px] gap-10 lg:grid-cols-[1fr_5fr]">
+    <section id="intro" data-sun="#F3EEE4" data-acc="#E8452C" className="relative px-4 py-[clamp(7rem,15vw,13rem)] sm:px-8 lg:px-12">
+      <div className="mx-auto grid max-w-[1800px] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,6fr)]">
         <Label className="pt-3">(01) About</Label>
         <div>
           <p
             ref={ref}
-            aria-label={TOKENS.map(([t]) => t).join(" ")}
-            className="font-display text-[clamp(2.2rem,5.4vw,5.6rem)] leading-[1.04] tracking-[-0.01em]"
+            aria-label={text}
+            className="font-display text-[clamp(2.3rem,6.3vw,6.6rem)] font-[800] leading-[1.02] tracking-[-0.025em] [font-variation-settings:'wdth'_74]"
           >
-            {TOKENS.flatMap(([t, em]) =>
-              t.split(" ").map((w) => {
-                const k = idx++
-                return reduce ? (
-                  <span key={k} className={`mr-[0.26em] inline-block ${em ? "italic text-accent" : ""}`}>
-                    {w}
-                  </span>
-                ) : (
-                  <Word key={k} t={w} i={k} n={n} p={scrollYProgress} em={em} />
-                )
-              }),
-            )}
+            {WORDS.map((w, i) => (
+              <Piece key={i} w={w} i={i} n={n} p={scrollYProgress} reduce={reduce} />
+            ))}
           </p>
-          <p className="mt-14 max-w-md font-mono text-[11px] uppercase leading-[1.9] tracking-[0.16em] text-muted">
+          <p className="mt-14 max-w-md font-mono text-[11px] font-medium uppercase leading-[1.9] tracking-[0.14em]">
             {person.roles.join(" · ")}
             <br />
             Based in {person.location}

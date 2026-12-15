@@ -261,7 +261,7 @@ export function VelocityMarquee({
 export function ModeToggle({ className = "", fixed = false }: { className?: string; fixed?: boolean }) {
   const { mode, setMode } = useView()
   // fixed: always ink-on-cream (inside the case study panel); otherwise follows the page colour
-  const edge = fixed ? "border-[#121212]" : "border-[color:var(--fg)]"
+  const edge = fixed ? "border-[#121212]" : "border-[color:var(--lab)]"
   return (
     <div
       role="group"
@@ -279,7 +279,7 @@ export function ModeToggle({ className = "", fixed = false }: { className?: stri
           {mode === m && (
             <motion.span
               layoutId={`mode-pill-${fixed ? "f" : "t"}`}
-              className={`absolute inset-0 rounded-full ${fixed ? "bg-[#121212]" : "bg-[color:var(--fg)]"}`}
+              className={`absolute inset-0 rounded-full ${fixed ? "bg-[#121212]" : "bg-[color:var(--lab)]"}`}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
             />
           )}
@@ -417,6 +417,8 @@ export function FitLines({
   onFit?: (fontPx: number) => void
   wdthRange?: [number, number]
 }) {
+  const reduce = useReducedMotion()
+  const { ready } = useView()
   const ref = useRef<HTMLElement>(null)
   const [fit, setFit] = useState<{ fs: number; w: number[] } | null>(null)
   useEffect(() => {
@@ -459,8 +461,16 @@ export function FitLines({
       style={{ fontSize: fit ? fit.fs : "clamp(4rem,22vw,20rem)", lineHeight: lineGap, visibility: fit ? "visible" : "hidden" }}
     >
       {lines.map((l, i) => (
-        <span key={l} aria-hidden="true" className="block py-[0.03em] -my-[0.03em]" style={{ fontVariationSettings: `"wdth" ${fit ? fit.w[i].toFixed(1) : 100}` }}>
-          {l}
+        <span key={l} aria-hidden="true" className="block overflow-hidden py-[0.03em] -my-[0.03em]">
+          <motion.span
+            className="block"
+            style={{ fontVariationSettings: `"wdth" ${fit ? fit.w[i].toFixed(1) : 100}` }}
+            initial={reduce ? false : { y: "108%" }}
+            animate={ready && fit ? { y: 0 } : undefined}
+            transition={{ duration: 1.1, delay: 0.1 + i * 0.1, ease: EASE_OUT }}
+          >
+            {l}
+          </motion.span>
         </span>
       ))}
     </Tag>

@@ -121,7 +121,7 @@ export function TopBar() {
       initial={{ y: -40, opacity: 0 }}
       animate={ready ? { y: 0, opacity: 1 } : undefined}
       transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.2 }}
-      className="fixed inset-x-0 top-0 z-50 text-[color:var(--fg)]"
+      className="fixed inset-x-0 top-0 z-50 text-[color:var(--lab)]"
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[color:var(--bg)] opacity-90 backdrop-blur-md" />
       <div className="relative mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
@@ -143,7 +143,7 @@ export function TopBar() {
             >
               <span
                 aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-[color:var(--fg)] transition-opacity duration-300"
+                className="h-1.5 w-1.5 rounded-full bg-[color:var(--lab)] transition-opacity duration-300"
                 style={{ opacity: active === i + 1 ? 1 : 0 }}
               />
               <Roll>{s.label}</Roll>
@@ -165,7 +165,7 @@ export function TopBar() {
             onClick={() => setOpen((o) => !o)}
             aria-label="Menu"
             aria-expanded={open}
-            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[color:var(--fg)] lg:hidden"
+            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[color:var(--lab)] lg:hidden"
           >
             <span className={`absolute h-0.5 w-4 bg-current transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-[3.5px]"}`} />
             <span className={`absolute h-0.5 w-4 bg-current transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-[3.5px]"}`} />
