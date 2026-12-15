@@ -168,17 +168,20 @@ function RevealPortrait() {
 
   const mask = "radial-gradient(circle closest-side, #000 58%, transparent 100%)"
   return (
-    <div ref={box} className="die-cut relative w-full">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/me-cut-hd.webp"
-        alt="Portrait of Mohit Kumar"
-        width={1475}
-        height={1510}
-        draggable={false}
-        className="block h-auto w-full select-none"
-        style={{ filter: "grayscale(1) contrast(1.05)" }}
-      />
+    <div ref={box} className="relative w-full">
+      {/* the die-cut filter sits on the static portrait only (same alpha as the lens), so the moving lens never re-runs it */}
+      <div className="die-cut">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/me-cut-hd.webp"
+          alt="Portrait of Mohit Kumar"
+          width={1475}
+          height={1510}
+          draggable={false}
+          className="block h-auto w-full select-none"
+          style={{ filter: "grayscale(1) contrast(1.05)" }}
+        />
+      </div>
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-full"

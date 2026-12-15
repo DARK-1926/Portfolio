@@ -55,7 +55,7 @@ function StackCard({
     <div ref={wrapRef} className={last ? "" : "md:min-h-[84vh]"}>
       <motion.article
         style={{ scale, rotate, top: `calc(6rem + ${i * 16}px)` }}
-        className="theme-white relative origin-top rounded-[12px] border-4 border-vinyl p-6 shadow-[8px_8px_0_#121212] sm:p-10 md:sticky lg:p-12"
+        className="theme-white relative origin-top will-change-transform rounded-[12px] border-4 border-vinyl p-6 shadow-[8px_8px_0_#121212] sm:p-10 md:sticky lg:p-12"
       >
         <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:gap-16">
           <div className="flex flex-col">
