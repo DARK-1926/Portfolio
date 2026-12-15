@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
-import { links, person, profiles } from "@/lib/content"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { motion, useScroll, useTransform } from "framer-motion"
+import { links, person, profiles, skills } from "@/lib/content"
 import { FitLines, Label, Roll, scrollToId, tilt, useMedia, useReduce } from "./kit"
 
 function Clock() {
@@ -69,6 +69,57 @@ function Big({
   )
 }
 
+
+const CREDITS: [string, string[]][] = [
+  ["Directed by", ["Mohit Kumar"]],
+  ["Backend", skills.Backend.slice(0, 6)],
+  ["AI + retrieval", ["RAG", "pgvector", "Tool-calling agents", "Embeddings", "nDCG evaluation"]],
+  ["Languages", skills.Languages.slice(0, 7)],
+  ["Web + tools", ["Next.js", "React", "Docker", "Playwright", "three.js"]],
+  ["Filmed on location at", ["IIIT Dharwad", "IIT Madras", "Samsung India, Chennai"]],
+  ["Starring", ["Every sticker on this page"]],
+]
+
+/** End credits: the skills list rolls up slowly, scrubbed by scroll, then the page lands on LET'S BUILD. */
+function Credits() {
+  const reduce = useReduce()
+  const phone = useMedia("(max-width: 767px)")
+  const wrap = useRef<HTMLDivElement>(null)
+  const roll = useRef<HTMLDivElement>(null)
+  const [m, setM] = useState({ vh: 900, h: 1600 })
+  const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] })
+  useLayoutEffect(() => {
+    const f = () => setM({ vh: window.innerHeight, h: roll.current?.offsetHeight ?? 1600 })
+    f()
+    window.addEventListener("resize", f)
+    document.fonts?.ready.then(f)
+    return () => window.removeEventListener("resize", f)
+  }, [])
+  const y = useTransform(scrollYProgress, [0, 1], [m.vh * 0.75, m.vh * 0.62 - m.h])
+  const body = (
+    <div ref={roll} className="mx-auto w-full max-w-[56rem] space-y-[clamp(2.5rem,6vh,4.5rem)] px-6 text-center">
+      {CREDITS.map(([k, v]) => (
+        <div key={k}>
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.3em] opacity-70">{k}</p>
+          <p className="disp mt-3 text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.05] [font-variation-settings:'wdth'_78]">{v.join("  ·  ")}</p>
+        </div>
+      ))}
+    </div>
+  )
+  if (reduce) return <div className="py-24" aria-hidden="true">{body}</div>
+  return (
+    <div ref={wrap} aria-hidden="true" className="relative" style={{ height: (m.h + m.vh * 0.13) * (phone ? 1.1 : 1.25) + m.vh }}>
+      <div
+        className="sticky top-0 h-[100svh] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0,#000_18%,#000_80%,transparent_100%)]"
+      >
+        <motion.div style={{ y }} className="absolute inset-x-0 top-0 will-change-transform">
+          {body}
+        </motion.div>
+      </div>
+    </div>
+  )
+}
+
 export function Contact() {
   const [copied, setCopied] = useState(false)
   const narrow = useMedia("(max-width: 767px)")
@@ -80,8 +131,9 @@ export function Contact() {
     } catch {}
   }
   return (
-    <section id="contact" data-sun="#121212" data-acc="#F5CF57" className="relative overflow-hidden px-4 pb-8 pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-[1800px]">
+    <section id="contact" data-sun="#121212" data-acc="#F5CF57" className="relative overflow-x-clip">
+      <Credits />
+      <div className="mx-auto max-w-[1800px] px-4 pb-8 pt-[clamp(5rem,10vw,9rem)] sm:px-8 lg:px-12">
         <Label>(07) Contact</Label>
         <div className="mt-6">
           <FitLines
