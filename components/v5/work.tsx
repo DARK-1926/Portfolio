@@ -1,22 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
   useScroll,
   useTransform,
+  type MotionValue,
 } from "framer-motion";
 import { alsoBuilt, featured } from "@/lib/content";
 import { CaseStudy, type CaseItem } from "./case-study";
 import { AnimatePresence } from "framer-motion";
 import { Display, EASE_OUT, Label, tilt, useReduce } from "./kit";
-
-const WorkGallery = dynamic(() => import("./work-gallery"), {
-  ssr: false,
-  loading: () => null,
-});
 
 const mh = alsoBuilt.find((a) => a.title === "DevRhythm")!;
 const devrhythm: CaseItem = {
@@ -36,43 +31,120 @@ export const caseItems: CaseItem[] = [
   devrhythm,
 ];
 
+const W = [24, 30, 22, 28, 25]; // panel widths in vw: varied on purpose
+const LIFT = [0, 7, -5, 5, -3]; // vertical drift in vh
+const POS = ["10%", "30%", "0%", "50%", "20%"];
+
+function Caption({ c, i }: { c: CaseItem; i: number }) {
+  const m = c.metrics[0];
+  return (
+    <div className="mt-4 flex items-start justify-between gap-4">
+      <div className="min-w-0">
+        <p className="disp truncate text-[1.35rem] [font-variation-settings:'wdth'_80]">{c.title}</p>
+        {m && (
+          <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-snug text-[color:var(--lab)] opacity-80">
+            <b className="font-mono font-bold tracking-[0.04em] text-butter">{m.value}</b> {m.label}
+          </p>
+        )}
+      </div>
+      <span className="shrink-0 pt-1 font-mono text-[10.5px] tracking-[0.14em]">{String(i + 1).padStart(2, "0")}</span>
+    </div>
+  );
+}
+
+function Panel({ c, i, x, vw, onOpen }: { c: CaseItem; i: number; x: MotionValue<number>; vw: number; onOpen: (i: number) => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [geo, setGeo] = useState({ left: 0, w: 1 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const f = () => setGeo({ left: el.offsetLeft, w: el.offsetWidth });
+    f();
+    const ro = new ResizeObserver(f);
+    ro.observe(el.parentElement!);
+    return () => ro.disconnect();
+  }, [vw]);
+  // distance of this panel's centre from the screen centre, 0 (in focus) .. 1 (a full panel away)
+  const d = useTransform(x, (v) => Math.min(1, Math.abs(geo.left + geo.w / 2 + v - vw / 2) / (vw * 0.5)));
+  const scale = useTransform(d, [0, 1], [1, 0.88]);
+  const opacity = useTransform(d, [0, 1], [1, 0.5]);
+  // image drifts slower than its frame (depth), a restrained ~8% of the frame width
+  const ix = useTransform(x, (v) => ((geo.left + geo.w / 2 + v - vw / 2) / vw) * -geo.w * 0.12);
+  return (
+    <motion.div className="shrink-0" style={{ width: `${W[i % W.length]}vw`, scale, opacity, y: `${LIFT[i % LIFT.length]}vh` }}>
+      <button ref={ref} type="button" onClick={() => onOpen(i)} aria-label={`Open case study: ${c.title}`} className="group block w-full text-left">
+        <span className="sticker block aspect-[3/4] w-full overflow-hidden rounded-[16px] bg-[#0c241c]" style={{ rotate: `${tilt(i, 0.35)}deg` }}>
+          <motion.span className="block h-full w-[136%] -translate-x-[8%]" style={{ x: ix }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={c.image}
+              alt=""
+              loading="lazy"
+              draggable={false}
+              style={{ objectPosition: `${POS[i % POS.length]} 0%` }}
+              className="h-full w-full object-cover transition-transform duration-[1400ms] [transition-timing-function:var(--ease-out)] group-hover:scale-[1.04]"
+            />
+          </motion.span>
+        </span>
+        <Caption c={c} i={i} />
+      </button>
+    </motion.div>
+  );
+}
+
+function Track({ onOpen, setActive, progress, x, vw, trackRef }: {
+  onOpen: (i: number) => void; setActive: (i: number) => void; progress: MotionValue<number>; x: MotionValue<number>; vw: number; trackRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  void progress; void setActive;
+  return (
+    <motion.div ref={trackRef} className="relative flex h-full w-max items-center gap-[5vw] pl-[8vw] pr-[14vw] pt-10" style={{ x }}>
+      <div className="w-[40vw] shrink-0">
+        <Label>(02) Selected work</Label>
+        <div className="mt-4">
+          <Display lines={["Selected", "work"]} max="clamp(3rem,7vw,7rem)" fill="/work/jobmatch.jpg" />
+        </div>
+        <p className="mt-8 max-w-[26ch] font-mono text-[11px] uppercase leading-[1.8] tracking-[0.14em] opacity-80">
+          Scroll to travel,
+          <br />
+          click a panel to open
+        </p>
+      </div>
+      {caseItems.map((c, i) => (
+        <Panel key={c.title} c={c} i={i} x={x} vw={vw} onOpen={onOpen} />
+      ))}
+    </motion.div>
+  );
+}
+
+function MobileItem({ c, i, onOpen }: { c: CaseItem; i: number; onOpen: (i: number) => void }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scale = useTransform(scrollYProgress, [0.1, 0.4, 0.6, 0.9], [0.88, 1, 1, 0.88]);
+  const opacity = useTransform(scrollYProgress, [0.1, 0.4, 0.6, 0.9], [0.5, 1, 1, 0.5]);
+  return (
+    <motion.li ref={ref} style={{ scale, opacity }}>
+      <button type="button" onClick={() => onOpen(i)} className="block w-full text-left">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={c.image} alt="" loading="lazy" className="sticker aspect-[4/5] w-full rounded-[18px] object-cover object-left-top" style={{ rotate: `${tilt(i, 0.4)}deg` }} />
+        <Caption c={c} i={i} />
+        <span className="mt-3 inline-flex h-11 items-center rounded-full bg-butter px-5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-vinyl">
+          Open case study +
+        </span>
+      </button>
+    </motion.li>
+  );
+}
+
 function MobileList({ onOpen }: { onOpen: (i: number) => void }) {
   return (
     <div className="px-4 pb-24 pt-[clamp(7rem,14vw,10rem)] sm:px-8">
       <Label>(02) Selected work</Label>
       <div className="mb-12 mt-5">
-        <Display lines={["Selected", "work"]} max="clamp(3.4rem,15vw,8rem)" />
+        <Display lines={["Selected", "work"]} max="clamp(3.4rem,15vw,8rem)" fill="/work/jobmatch.jpg" />
       </div>
-      <ul className="space-y-14">
+      <ul className="space-y-16">
         {caseItems.map((c, i) => (
-          <li key={c.title}>
-            <motion.button
-              type="button"
-              onClick={() => onOpen(i)}
-              className="block w-full text-left"
-              initial={{ opacity: 0, y: 40, rotate: tilt(i, 2) }}
-              whileInView={{ opacity: 1, y: 0, rotate: tilt(i, 0.5) }}
-              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-              transition={{ duration: 0.9, ease: EASE_OUT }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={c.image}
-                alt=""
-                loading="lazy"
-                className="sticker aspect-[16/10] w-full rounded-[18px] object-cover object-top"
-              />
-              <span className="mt-5 flex items-end justify-between gap-4">
-                <span className="disp text-[2.1rem] [font-variation-settings:'wdth'_78]">{c.title}</span>
-                <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium tracking-[0.14em] text-[color:var(--lab)]">
-                  {String(i + 1).padStart(2, "0")} / {String(caseItems.length).padStart(2, "0")}
-                </span>
-              </span>
-              <span className="mt-3 inline-flex h-11 items-center rounded-full bg-butter px-5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-vinyl">
-                Open case study +
-              </span>
-            </motion.button>
-          </li>
+          <MobileItem key={c.title} c={c} i={i} onOpen={onOpen} />
         ))}
       </ul>
     </div>
@@ -81,34 +153,44 @@ function MobileList({ onOpen }: { onOpen: (i: number) => void }) {
 
 export function Work() {
   const reduce = useReduce();
-  const [canvas, setCanvas] = useState<boolean | null>(null);
+  const [track, setTrack] = useState<boolean | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [active, setActive] = useState(0);
+  const [dims, setDims] = useState({ vw: 1440, travel: 3000 });
   const pin = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: pin,
-    offset: ["start start", "end end"],
-  });
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: pin, offset: ["start start", "end end"] });
   const n = caseItems.length;
+  const x = useTransform(scrollYProgress, [0, 1], [0, -dims.travel]);
 
   useEffect(() => {
     const m = window.matchMedia("(min-width: 900px)");
-    const f = () => setCanvas(m.matches && !reduce);
+    const f = () => setTrack(m.matches && !reduce);
     f();
     m.addEventListener("change", f);
     return () => m.removeEventListener("change", f);
   }, [reduce]);
 
+  // pin height = one screen + how far the track has to travel
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!track || !el) return;
+    const f = () => setDims({ vw: window.innerWidth, travel: Math.max(0, el.scrollWidth - window.innerWidth) });
+    f();
+    const ro = new ResizeObserver(f);
+    ro.observe(el);
+    window.addEventListener("resize", f);
+    document.fonts?.ready.then(f);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", f);
+    };
+  }, [track]);
+
   useMotionValueEvent(scrollYProgress, "change", (v) =>
-    setActive(Math.min(n - 1, Math.max(0, Math.round(v * (n - 1))))),
+    setActive(Math.min(n - 1, Math.max(0, Math.round(((v * dims.travel + dims.vw * 0.0) / Math.max(1, dims.travel)) * (n - 1))))),
   );
   const close = useCallback(() => setOpen(null), []);
-  const headFade = useTransform(scrollYProgress, [0, 0.035], [1, 0]);
-  const items = caseItems.map((c, i) => ({
-    title: c.title,
-    image: c.image,
-    index: i,
-  }));
 
   return (
     <section id="work" data-sun="#11392C" data-acc="#F5CF57" className="relative">
@@ -122,73 +204,33 @@ export function Work() {
           </li>
         ))}
       </ol>
-      {canvas === null && <div className="h-screen" />}
-      {canvas === false && <MobileList onOpen={setOpen} />}
-      <div ref={pin} className={canvas ? "relative h-[400vh]" : ""}>
-        {canvas && (
+      {track === null && <div className="h-screen" />}
+      {track === false && <MobileList onOpen={setOpen} />}
+      <div ref={pin} className={track ? "relative" : ""} style={track ? { height: `calc(100vh + ${dims.travel}px)` } : undefined}>
+        {track && (
           <div className="sticky top-0 h-screen overflow-hidden" data-gallery>
-            <WorkGallery
-              items={items}
-              progress={scrollYProgress}
-              onOpen={setOpen}
-            />
-            <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between px-8 pb-8 pt-24 lg:px-12">
-              <motion.div style={{ opacity: headFade }} className="flex items-start justify-between gap-8">
-                <div>
-                  <Label>(02) Selected work</Label>
-                  <div className="mt-3 w-[min(56vw,46rem)]">
-                    <Display lines={["Selected", "work"]} max="clamp(3rem,5.8vw,5.8rem)" />
-                  </div>
+            <Track onOpen={setOpen} setActive={setActive} progress={scrollYProgress} x={x} vw={dims.vw} trackRef={trackRef} />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-8 pb-12 lg:px-12">
+              <div className="flex items-center gap-6">
+                <div className="h-[2px] flex-1 bg-[color:var(--line)]">
+                  <motion.div className="h-full origin-left bg-butter" style={{ scaleX: scrollYProgress }} />
                 </div>
-                <Label className="text-right">
-                  Scroll to travel,
-                  <br />
-                  click to open
-                </Label>
-              </motion.div>
-              <div>
-                <div className="mb-5 flex items-end justify-between gap-8">
-                  <div className="min-w-0">
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.p
-                        key={active}
-                        initial={{ y: 30, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: -20, opacity: 0 }}
-                        transition={{ duration: 0.38, ease: EASE_OUT }}
-                        className="disp truncate text-[clamp(2.2rem,4.6vw,4.6rem)] [font-variation-settings:'wdth'_82]"
-                      >
-                        {caseItems[active].title}
-                      </motion.p>
-                    </AnimatePresence>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(active)}
-                    className="pointer-events-auto inline-flex h-12 shrink-0 items-center rounded-full border-[3px] border-white bg-butter px-6 font-mono text-[12px] font-bold uppercase tracking-[0.1em] text-vinyl shadow-[0_8px_18px_-8px_rgb(0_0_0/0.6)] transition-transform duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-1 hover:-rotate-2"
-                  >
-                    Open case study +
-                  </button>
-                </div>
-                <div className="flex items-center gap-6">
-                  <div className="h-[3px] flex-1 bg-[color:var(--line)]">
-                    <motion.div className="h-full origin-left bg-butter" style={{ scaleX: scrollYProgress }} />
-                  </div>
-                  <p className="font-mono text-[12px] font-medium tabular-nums tracking-[0.14em]">
-                    {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
-                  </p>
-                </div>
+                <p className="font-mono text-[11px] font-medium tabular-nums tracking-[0.14em]">
+                  {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setOpen(active)}
+                  className="pointer-events-auto inline-flex h-11 shrink-0 items-center rounded-full border-[3px] border-white bg-butter px-5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-vinyl"
+                >
+                  Open {caseItems[active].title} +
+                </button>
               </div>
             </div>
           </div>
         )}
       </div>
-      <CaseStudy
-        items={caseItems}
-        index={open}
-        onClose={close}
-        onNav={setOpen}
-      />
+      <CaseStudy items={caseItems} index={open} onClose={close} onNav={setOpen} />
     </section>
   );
 }
