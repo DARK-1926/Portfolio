@@ -1,56 +1,36 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { recognition, skills } from "@/lib/content"
-import { CountUp, EASE_OUT, Label, MaskLines, VelocityMarquee } from "./kit"
+import { motion, useReducedMotion } from "framer-motion"
+import { recognition } from "@/lib/content"
+import { Display, Label, tilt } from "./kit"
 
-const stack = Array.from(new Set([...skills.Languages.slice(0, 5), "FastAPI", "pgvector", "RAG", "Celery", "Redis", "Next.js", "Docker", "ROS 2", "PostgreSQL", "Playwright"]))
-
+/** Proof: giant numbers stamped onto the butter field. */
 export function Recognition() {
+  const reduce = useReducedMotion()
   return (
-    <section id="recognition" data-sun="#F5CF57" data-acc="#121212" className="ch-paper pt-[clamp(2rem,5vw,5rem)]">
-      <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
-        <Label>(05) Recognition</Label>
-        <MaskLines
-          lines={["Numbers,", <i key="s" className="text-accent">not adjectives</i>]}
-          className="mb-14 mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
-        />
-        <dl className="grid border-l border-t border-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
+    <section id="recognition" data-sun="#F5CF57" data-acc="#121212" className="px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1500px]">
+        <Label>(05) Proof</Label>
+        <div className="mb-14 mt-5">
+          <Display lines={["Numbers,", "not adjectives"]} max="clamp(3.2rem,9.4vw,9.4rem)" />
+        </div>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-3">
           {recognition.map((r, i) => (
             <motion.div
               key={r.v}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-              transition={{ duration: 1, ease: EASE_OUT, delay: (i % 3) * 0.08 }}
-              className="group relative overflow-hidden border-b border-r border-[var(--line)] p-6 sm:p-8"
+              initial={reduce ? false : { opacity: 0, scale: 1.45, rotate: tilt(i, 4) + 8 }}
+              whileInView={{ opacity: 1, scale: 1, rotate: tilt(i, 1.1) }}
+              viewport={{ once: true, margin: "0px 0px -14% 0px" }}
+              transition={{ type: "spring", stiffness: 340, damping: 15, mass: 0.9, delay: (i % 3) * 0.1 }}
+              className="relative rounded-[14px] border-4 border-vinyl p-4 sm:p-7"
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 origin-bottom scale-y-0 bg-[#16161a] transition-transform duration-700 [transition-timing-function:var(--ease-io)] group-hover:scale-y-100"
-              />
-              <dt className="relative font-display text-[clamp(4.6rem,8vw,8rem)] leading-[0.85] text-accent transition-colors duration-500 group-hover:text-[#8ea2ff]">
-                <CountUp value={r.k} />
-              </dt>
-              <dd className="relative mt-6 max-w-[22rem] text-[14px] leading-snug text-muted transition-colors duration-500 group-hover:text-[#f1eee8]">{r.v}</dd>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] rounded-[8px] border-2 border-vinyl/70" />
+              <dt className="disp relative text-[clamp(3.8rem,11.2vw,11.2rem)] [font-variation-settings:'wdth'_78]">{r.k}</dt>
+              <dd className="relative mt-4 max-w-[22rem] font-mono text-[11px] font-medium uppercase leading-[1.65] tracking-[0.08em]">{r.v}</dd>
             </motion.div>
           ))}
         </dl>
       </div>
-
-      <div className="mt-[clamp(4rem,9vw,8rem)] border-y border-[var(--line)] py-6" aria-label={`Stack: ${stack.join(", ")}`}>
-        <VelocityMarquee base={-3.2} gap="0.5em" className="font-display text-[clamp(4.5rem,13vw,13rem)] leading-[1.05]">
-          {stack.map((s, i) => (
-            <span key={s} className="flex items-center gap-[0.5em]">
-              <span className={i % 2 ? "" : "outline-text"}>{s}</span>
-              <span aria-hidden="true" className="text-[0.35em] text-accent">
-                ✦
-              </span>
-            </span>
-          ))}
-        </VelocityMarquee>
-      </div>
-      <div className="h-[clamp(4rem,9vw,8rem)]" />
     </section>
   )
 }

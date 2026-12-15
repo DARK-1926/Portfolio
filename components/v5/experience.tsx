@@ -3,7 +3,7 @@
 import { useRef, type RefObject } from "react"
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 import { experience, links, openSource } from "@/lib/content"
-import { CountUp, Label, MaskLines, RollLink } from "./kit"
+import { CountUp, Display, Label, RollLink, tilt } from "./kit"
 
 type Item = {
   role: string
@@ -30,6 +30,9 @@ const items: Item[] = [
   },
 ]
 
+const ROT = [-1, 0.9, -0.6]
+
+/** A sticker sheet: white card, 4px ink border, hard offset shadow, slightly rotated; stacks while scrolling. */
 function StackCard({
   it,
   i,
@@ -46,29 +49,33 @@ function StackCard({
   const reduce = useReducedMotion()
   const last = i === n - 1
   const { scrollYProgress } = useScroll({ target: nextRef, offset: ["start end", "start 20%"] })
-  const scale = useTransform(scrollYProgress, [0, 1], [1, last || reduce ? 1 : 0.93])
-  const dim = useTransform(scrollYProgress, [0, 1], [0, last || reduce ? 0 : 0.35])
+  const scale = useTransform(scrollYProgress, [0, 1], [1, last || reduce ? 1 : 0.95])
+  const rotate = useTransform(scrollYProgress, [0, 1], [ROT[i], last || reduce ? ROT[i] : ROT[i] * 0.3])
   return (
-    <div ref={wrapRef} className={last ? "" : "min-h-[82vh]"}>
+    <div ref={wrapRef} className={last ? "" : "md:min-h-[84vh]"}>
       <motion.article
-        style={{ scale, top: `calc(5.5rem + ${i * 14}px)` }}
-        className="sticky origin-top overflow-hidden rounded-[22px] bg-[#fbfaf6] p-6 shadow-[0_40px_80px_-40px_rgba(22,22,26,0.45)] ring-1 ring-[var(--line)] sm:p-10 lg:p-12"
+        style={{ scale, rotate, top: `calc(6rem + ${i * 16}px)` }}
+        className="theme-white relative origin-top rounded-[12px] border-4 border-vinyl p-6 shadow-[8px_8px_0_#121212] sm:p-10 md:sticky lg:p-12"
       >
         <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:gap-16">
           <div className="flex flex-col">
-            <div className="flex items-start justify-between">
-              <span className="font-display text-[clamp(5rem,11vw,10rem)] leading-[0.8] text-[var(--line)] [-webkit-text-stroke:1px_var(--ink)] [color:transparent]">
+            <div className="flex items-start justify-between gap-4">
+              <span
+                aria-hidden="true"
+                className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-white bg-butter font-mono text-[15px] font-bold shadow-[0_6px_12px_-6px_rgb(0_0_0/0.5)]"
+                style={{ transform: `rotate(${tilt(i + 2, 2.5)}deg)` }}
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <Label className="pt-2">{it.period}</Label>
+              <Label className="pt-2 text-right">{it.period}</Label>
             </div>
-            <h3 className="mt-8 font-display text-[clamp(2.4rem,4vw,3.8rem)] leading-[0.98]">{it.role}</h3>
-            <p className="mt-2 text-muted">{it.org}</p>
+            <h3 className="disp mt-8 text-[clamp(2.4rem,4.2vw,4.1rem)] [font-variation-settings:'wdth'_80]">{it.role}</h3>
+            <p className="mt-3 text-[15.5px] text-muted">{it.org}</p>
             <div className="mt-auto pt-10">
-              <p className="font-display text-[clamp(5rem,9vw,8.5rem)] leading-[0.85] text-accent">
+              <p className="disp text-[clamp(5rem,9vw,8.8rem)] text-tomato [font-variation-settings:'wdth'_84]">
                 {/^\d/.test(it.big) ? <CountUp value={it.big} /> : it.big}
               </p>
-              <p className="mt-3 max-w-[18rem] text-sm leading-snug text-muted">{it.bigLabel}</p>
+              <p className="mt-3 max-w-[18rem] text-[14.5px] leading-snug">{it.bigLabel}</p>
             </div>
           </div>
           <div className="flex flex-col gap-8 self-center">
@@ -77,8 +84,7 @@ function StackCard({
                 href={it.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-cursor="Open"
-                className="group relative block overflow-hidden rounded-lg ring-1 ring-[var(--line)]"
+                className="group relative block -rotate-1 overflow-hidden rounded-lg border-[3px] border-vinyl shadow-[5px_5px_0_#121212] transition-transform duration-500 [transition-timing-function:var(--ease-out)] hover:rotate-0"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -89,22 +95,24 @@ function StackCard({
                 />
               </a>
             )}
-            <ul className="space-y-4 text-[15px] leading-relaxed">
+            <ul className="space-y-4 text-[16.5px] leading-relaxed">
               {it.points.map((p) => (
                 <li key={p} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  <span aria-hidden="true" className="mt-[0.62em] h-2 w-2 shrink-0 rotate-45 bg-tomato" />
                   <span>{p}</span>
                 </li>
               ))}
             </ul>
             {it.link && (
-              <RollLink href={it.link} className="font-mono text-[12px] uppercase tracking-[0.16em] text-accent">
+              <RollLink
+                href={it.link}
+                className="inline-flex h-12 w-fit items-center rounded-full border-[3px] border-vinyl bg-butter px-6 font-mono text-[12px] font-bold uppercase tracking-[0.1em] text-vinyl"
+              >
                 {it.link.includes("github") ? "More on GitHub ↗" : "Visit the live site ↗"}
               </RollLink>
             )}
           </div>
         </div>
-        <motion.div aria-hidden="true" style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-[#16161a]" />
       </motion.article>
     </div>
   )
@@ -116,14 +124,13 @@ export function Experience() {
   const r2 = useRef<HTMLDivElement>(null)
   const refs = [r0, r1, r2]
   return (
-    <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="ch-paper px-5 pb-[clamp(5rem,10vw,9rem)] pt-[clamp(3rem,6vw,6rem)] sm:px-8 lg:px-12">
+    <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1500px]">
         <Label>(03) Experience</Label>
-        <MaskLines
-          lines={["Where I have", <i key="s" className="text-accent">shipped</i>]}
-          className="mb-14 mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
-        />
-        <div>
+        <div className="mb-14 mt-5">
+          <Display lines={["Where I have", "shipped"]} max="clamp(3.2rem,9.4vw,9.4rem)" />
+        </div>
+        <div className="space-y-10 md:space-y-0">
           {items.map((it, i) => (
             <StackCard key={it.role} it={it} i={i} n={items.length} wrapRef={refs[i]} nextRef={refs[i + 1]} />
           ))}

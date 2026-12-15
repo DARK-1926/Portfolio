@@ -1,135 +1,140 @@
 "use client"
 
-import { useState } from "react"
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from "framer-motion"
+import { useRef, useState } from "react"
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion"
 import { alsoBuilt } from "@/lib/content"
-import { EASE_OUT, Label, MaskLines, Roll, useCanHover } from "./kit"
+import { Display, EASE_OUT, Label, tilt, useCanHover, useView } from "./kit"
 
 const rows = alsoBuilt.filter((a) => a.title !== "DevRhythm")
+
+type Drop = { id: number; x: number; y: number; rot: number; row: number }
+const MAX_DROPS = 6
+const LIFE = 700
+
+function Thumb({ row }: { row: (typeof rows)[number] }) {
+  return row.image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={row.image} alt="" className="h-full w-full object-cover object-top" />
+  ) : (
+    <div className="flex h-full w-full flex-col justify-between bg-butter p-3 text-vinyl">
+      <span className="font-mono text-[9px] font-bold uppercase tracking-[0.12em]">Paper replication</span>
+      <span className="disp text-[2.6rem] [font-variation-settings:'wdth'_80]">12.04%</span>
+      <span className="font-mono text-[9px] font-bold uppercase tracking-[0.1em]">MRR vs 12.45% reported</span>
+    </div>
+  )
+}
+
+function Row({ r, i, dim, fine, onEnter }: { r: (typeof rows)[number]; i: number; dim: boolean; fine: boolean; onEnter: () => void }) {
+  const reduce = useReducedMotion()
+  const { kin } = useView()
+  const hover = useMotionValue(0)
+  const hs = useSpring(hover, { stiffness: 220, damping: 22 })
+  const zero = useMotionValue(0)
+  const w = useTransform([kin ?? zero, hs], ([k, h]: number[]) => 62 + 30 * Math.min(1, k * 0.6 + h))
+  const fvs = useMotionTemplate`"wdth" ${w}`
+  const isRepo = r.url.includes("github")
+  return (
+    <motion.li
+      initial={reduce ? false : { opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+      transition={{ duration: 0.9, ease: EASE_OUT, delay: i * 0.04 }}
+      className="border-b-2 border-[color:var(--line)] first:border-t-2"
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") hover.set(1)
+        onEnter()
+      }}
+      onPointerLeave={() => hover.set(0)}
+    >
+      <a
+        href={r.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group grid w-full grid-cols-[2.2rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-6 transition-opacity duration-300 sm:grid-cols-[3.2rem_minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:gap-x-6 sm:py-8"
+        style={{ opacity: dim ? 0.32 : 1 }}
+      >
+        <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted">{String(i + 1).padStart(2, "0")}</span>
+        <motion.span
+          className="disp block text-[clamp(2.1rem,4.4vw,4.5rem)] whitespace-nowrap"
+          style={reduce ? { fontVariationSettings: "'wdth' 80" } : { fontVariationSettings: fvs }}
+        >
+          {r.title}
+        </motion.span>
+        <span className="order-last col-span-3 col-start-1 max-w-[30rem] text-[15.5px] leading-snug text-muted sm:order-none sm:col-span-1 sm:col-start-auto">{r.line}</span>
+        <span className="flex items-center gap-3 justify-self-end">
+          {!fine && r.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={r.image} alt="" loading="lazy" className="h-11 w-[4.4rem] -rotate-3 rounded-md border-[3px] border-white object-cover object-top shadow-[0_6px_12px_-6px_rgb(0_0_0/0.6)]" />
+          )}
+          <span className="inline-flex h-11 items-center rounded-full bg-butter px-4 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-vinyl transition-transform duration-300 [transition-timing-function:var(--ease-out)] group-hover:-rotate-3 group-hover:scale-105">
+            {isRepo ? "Repo" : "Live"} ↗
+          </span>
+        </span>
+      </a>
+    </motion.li>
+  )
+}
 
 export function AlsoBuilt() {
   const fine = useCanHover()
   const reduce = useReducedMotion()
   const [hover, setHover] = useState<number | null>(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const sx = useSpring(x, { stiffness: 160, damping: 20, mass: 0.6 })
-  const sy = useSpring(y, { stiffness: 160, damping: 20, mass: 0.6 })
-  const vx = useVelocity(sx)
-  const rot = useSpring(useTransform(vx, [-1500, 1500], [-9, 9], { clamp: true }), { stiffness: 120, damping: 18 })
-  const side = useMotionValue(0) // 1 when pointer is in the right 40% of the viewport
-  const previewX = useTransform(side, (s) => (s ? -312 : 32))
-  const preview = fine && !reduce
+  const [drops, setDrops] = useState<Drop[]>([])
+  const last = useRef({ x: -999, y: -999 })
+  const seq = useRef(0)
+  const trail = fine && !reduce
+
+  // Photo trail (named effect 2): dropping a screenshot sticker every ~110px of travel, max 6 alive
+  const onMove = (e: React.PointerEvent) => {
+    if (!trail || hover === null || e.pointerType !== "mouse") return
+    const dx = e.clientX - last.current.x
+    const dy = e.clientY - last.current.y
+    if (Math.hypot(dx, dy) < 110) return
+    last.current = { x: e.clientX, y: e.clientY }
+    const id = ++seq.current
+    const rot = ((id * 37) % 13) - 6
+    setDrops((d) => [...d.slice(-(MAX_DROPS - 1)), { id, x: e.clientX, y: e.clientY, rot, row: hover }])
+    setTimeout(() => setDrops((d) => d.filter((q) => q.id !== id)), LIFE)
+  }
 
   return (
-    <section
-      id="also"
-      data-sun="#121212" data-acc="#F5CF57"
-      className="ch-paper px-5 pb-[clamp(5rem,10vw,9rem)] pt-[clamp(2rem,5vw,5rem)] sm:px-8 lg:px-12"
-      onPointerMove={(e) => {
-        x.set(e.clientX)
-        y.set(e.clientY)
-        side.set(e.clientX > window.innerWidth * 0.6 ? 1 : 0)
-      }}
-    >
-      <div className="mx-auto max-w-[1500px]">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+    <section id="also" data-sun="#121212" data-acc="#F5CF57" className="relative isolate px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <div className="relative z-10 mx-auto max-w-[1500px]">
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
             <Label>(04) Also built</Label>
-            <MaskLines
-              lines={["Smaller", <i key="s" className="text-accent">experiments</i>]}
-              className="mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
-            />
+            <div className="mt-5">
+              <Display lines={["Smaller", "experiments"]} max="clamp(3.2rem,9.4vw,9.4rem)" />
+            </div>
           </div>
           <Label className="max-w-[16rem]">{rows.length} projects · live links where they exist</Label>
         </div>
 
-        <ul className="border-t border-[var(--line)]" onPointerLeave={() => setHover(null)}>
-          {rows.map((r, i) => {
-            const isLive = r.url.startsWith("http")
-            return (
-              <motion.li
-                key={r.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -6% 0px" }}
-                transition={{ duration: 0.9, ease: EASE_OUT, delay: i * 0.04 }}
-                className="border-b border-[var(--line)]"
-                onPointerEnter={() => setHover(i)}
-              >
-                <a
-                  href={r.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor-dot={preview ? "" : undefined}
-                  className="roll-host group relative grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-1 py-6 transition-[padding,opacity] duration-500 [transition-timing-function:var(--ease-out)] sm:grid-cols-[4rem_1.2fr_1fr_auto] sm:py-8 lg:hover:pl-5"
-                  style={{ opacity: hover === null || hover === i || !preview ? 1 : 0.35 }}
-                >
-                  <span className="font-mono text-[11px] tracking-[0.16em] text-muted">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-[clamp(2rem,4.6vw,4.4rem)] leading-[1]">
-                    <Roll>{r.title}</Roll>
-                  </span>
-                  <span className="order-last col-span-3 col-start-1 text-[14px] leading-snug text-muted sm:order-none sm:col-span-1 sm:col-start-auto">
-                    {r.line}
-                  </span>
-                  <span className="flex items-center gap-4 justify-self-end">
-                    {r.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={r.image}
-                        alt=""
-                        loading="lazy"
-                        className="h-11 w-[4.5rem] rounded-sm object-cover object-top lg:hidden"
-                      />
-                    )}
-                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-                      {isLive && r.url.includes("github") ? "Repo" : "Live"} ↗
-                    </span>
-                  </span>
-                </a>
-              </motion.li>
-            )
-          })}
+        <ul onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+          {rows.map((r, i) => (
+            <Row key={r.title} r={r} i={i} fine={fine} dim={trail && hover !== null && hover !== i} onEnter={() => setHover(i)} />
+          ))}
         </ul>
       </div>
 
-      {preview && (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none fixed left-0 top-0 z-40"
-          style={{ x: sx, y: sy }}
-        >
-          <motion.div
-            className="relative h-[175px] w-[280px] overflow-hidden rounded-md bg-[#16161a] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]"
-            style={{ x: previewX, y: "-50%", rotate: rot }}
-            animate={{ scale: hover === null ? 0 : 1, opacity: hover === null ? 0 : 1 }}
-            transition={{ duration: 0.45, ease: EASE_OUT }}
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {hover !== null && (
-                <motion.div
-                  key={hover}
-                  className="absolute inset-0"
-                  initial={{ clipPath: "inset(100% 0 0 0)" }}
-                  animate={{ clipPath: "inset(0% 0 0 0)" }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5, ease: EASE_OUT }}
-                >
-                  {rows[hover].image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={rows[hover].image} alt="" className="h-full w-full object-cover object-top" />
-                  ) : (
-                    <div className="ch-dark flex h-full flex-col justify-between p-5">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Paper replication</span>
-                      <span className="font-display text-6xl leading-none text-accent">12.04%</span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em]">MRR vs 12.45% reported</span>
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        </motion.div>
+      {trail && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+          <AnimatePresence>
+            {drops.map((d) => (
+              <motion.div
+                key={d.id}
+                className="sticker absolute h-[122px] w-[196px] overflow-hidden rounded-[10px]"
+                style={{ left: d.x - 98, top: d.y - 61 }}
+                initial={{ scale: 0.5, opacity: 0, rotate: d.rot * 3 }}
+                animate={{ scale: 1, opacity: 1, rotate: d.rot }}
+                exit={{ scale: 0.6, opacity: 0, rotate: d.rot * 2, transition: { duration: 0.3, ease: EASE_OUT } }}
+                transition={{ type: "spring", stiffness: 420, damping: 22 }}
+              >
+                <Thumb row={rows[d.row]} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
       )}
     </section>
   )
