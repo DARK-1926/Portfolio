@@ -134,6 +134,37 @@ button:focus-visible {
   transform: translateY(0);
 }
 
+/* CRT channel: only opacity and transform animate */
+@keyframes crt-flick {
+  0% { opacity: 0.9; }
+  18% { opacity: 0; }
+  34% { opacity: 0.55; }
+  52% { opacity: 0.05; }
+  70% { opacity: 0.4; }
+  100% { opacity: 0; }
+}
+@keyframes crt-on {
+  0% { transform: scaleY(0.02) scaleX(0.7); opacity: 0.6; }
+  45% { transform: scaleY(1.04) scaleX(1); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes crt-beam {
+  0% { opacity: 1; transform: translateY(-50%) scaleX(0.2); }
+  60% { opacity: 1; transform: translateY(-50%) scaleX(1); }
+  100% { opacity: 0; transform: translateY(-50%) scaleX(1); }
+}
+@keyframes crt-led {
+  50% { opacity: 0.35; }
+}
+.crt-dim { opacity: 0.66; transition: opacity 0.4s var(--ease-out); }
+.crt-beam { opacity: 0; }
+.crt-lines { background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.3) 0, rgb(0 0 0 / 0.3) 1px, transparent 1px, transparent 3px); }
+.crt-led { animation: crt-led 2.4s ease-in-out infinite; }
+.crt:hover .crt-dim, .crt:focus-visible .crt-dim { opacity: 0; animation: crt-flick 0.45s steps(1) 1; }
+.crt:hover .crt-screen, .crt:focus-visible .crt-screen { animation: crt-on 0.4s var(--ease-out) 1; }
+.crt:hover .crt-beam, .crt:focus-visible .crt-beam { animation: crt-beam 0.4s ease-out 1; }
+@media (hover: none) { .crt-dim { opacity: 0.28; } }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
