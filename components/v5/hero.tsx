@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { animate, motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion"
 import { links, person } from "@/lib/content"
-import { Float, FitLines, scrollToId, useMedia, useView, useReduce } from "./kit"
+import { Float, FitLines, scrollToId, useMedia, useView, useReduce, usePhone } from "./kit"
 
 type Spec = {
   text: ReactNode
@@ -79,6 +79,7 @@ function RevealPortrait() {
   const reduce = useReduce()
   const { ready } = useView()
   const big = useMedia("(min-width: 768px)")
+  const phone = usePhone()
   const box = useRef<HTMLDivElement>(null)
   const D = big ? 280 : 250
   const cx = useMotionValue(0)
@@ -117,6 +118,11 @@ function RevealPortrait() {
       return
     }
     if (!ready) return
+    if (phone) {
+      // no drift on touch devices: the lens waits in place and follows the finger
+      const a = animate(o, 1, { duration: 0.6, delay: 0.9 })
+      return () => a.stop()
+    }
     const a1 = animate(o, 1, { duration: 0.6, delay: 0.9 })
     const path = [
       [0.3, 0.36],
@@ -139,7 +145,7 @@ function RevealPortrait() {
       clearTimeout(timer)
       a1.stop()
     }
-  }, [ready, reduce, cx, cy, sx, sy, o])
+  }, [ready, reduce, phone, cx, cy, sx, sy, o])
 
   useEffect(() => {
     if (reduce) return

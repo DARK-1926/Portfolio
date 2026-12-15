@@ -40,6 +40,19 @@ export function useReduce() {
 /** Shared pointer position, -1..1 on both axes. Floating layers read it for cursor parallax. */
 export const ptr = { x: motionValue(0), y: motionValue(0) }
 
+/** Phones and touch-first devices: decorative motion (kinetic width, drift, bobbing) is switched off, the look stays the same at rest. */
+export function usePhone() {
+  const [v, setV] = useState(false)
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 767px), (pointer: coarse)")
+    setV(m.matches)
+    const f = () => setV(m.matches)
+    m.addEventListener("change", f)
+    return () => m.removeEventListener("change", f)
+  }, [])
+  return v
+}
+
 /** True while the element intersects the viewport (continuous, unlike once-only useInView). Read through a ref so no re-render. */
 export function useLive(ref: React.RefObject<Element | null>) {
   const live = useRef(false)
@@ -66,7 +79,7 @@ const C = createContext<Ctx>({ mode: "recruiter", setMode: () => {}, ready: fals
 export function ViewProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("recruiter")
   const [ready, setReady] = useState(false)
-  const reduce = useReduce()
+  const reduce = useReduce() || usePhone()
   // Kinetic driver: scroll speed (0..1) read every frame (framer's useVelocity stops updating at rest),
   // then sprung so it overshoots a little and settles back to 0.
   const speed = useMotionValue(0)
@@ -303,7 +316,9 @@ export function Display({
   /** project screenshot that fills the letters on hover (background-clip: text) */
   fill?: string
 }) {
-  const reduce = useReduce()
+  const reduce0 = useReduce()
+  const phone = usePhone()
+  const reduce = reduce0 || phone
   const { kin } = useView()
   const ref = useRef<HTMLElement>(null)
   const shown = useInView(ref, { once: true, margin: "0px 0px -6% 0px" })
@@ -354,7 +369,7 @@ export function Display({
       {lines.map((l, i) => (
         <span key={l} aria-hidden="true" className="relative block overflow-hidden whitespace-nowrap py-[0.03em] -my-[0.03em]">
           <motion.span className="block" style={reduce ? undefined : { fontVariationSettings: fvs, x: i % 2 ? drift1 : drift0 }}>
-            <Letters text={l} shown={shown || reduce} base={i * 0.1} />
+            <Letters text={l} shown={shown || reduce0} base={i * 0.1} />
           </motion.span>
           {fill && !reduce && (
             <motion.span
@@ -591,7 +606,9 @@ export function Float({
   delay?: number
   front?: boolean
 }) {
-  const reduce = useReduce()
+  const reduce0 = useReduce()
+  const phone = usePhone()
+  const reduce = reduce0 || phone
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
   const sy = useTransform(scrollYProgress, [0, 1], [rise, -rise])
@@ -611,7 +628,7 @@ export function Float({
     >
       <motion.div style={reduce ? undefined : { y: sy, rotate: sr }}>
         <motion.div
-          initial={reduce ? false : { scale: 0.3, opacity: 0 }}
+          initial={reduce0 ? false : { scale: 0.3, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           transition={{ type: "spring", stiffness: 120, damping: 14, delay }}

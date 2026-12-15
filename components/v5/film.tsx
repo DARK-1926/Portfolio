@@ -117,34 +117,13 @@ export function Intro() {
 
 export function Grain() {
   const reduce = useReduce()
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const c = ref.current
-    if (!c || reduce) return
-    const ctx = c.getContext("2d")
-    if (!ctx) return
-    const img = ctx.createImageData(c.width, c.height)
-    for (let i = 0; i < img.data.length; i += 4) {
-      const v = Math.random() * 255
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = v
-      img.data[i + 3] = 255
-    }
-    ctx.putImageData(img, 0, 0)
-    // the noise is drawn once; "boiling" is a jitter of the whole layer at ~10fps
-    const id = setInterval(() => {
-      if (document.hidden) return
-      c.style.transform = `translate3d(${(-Math.random() * 10).toFixed(1)}%, ${(-Math.random() * 10).toFixed(1)}%, 0)`
-    }, 100)
-    return () => clearInterval(id)
-  }, [reduce])
   if (reduce) return null
+  // static tiled noise: painted once, no per-frame work
   return (
-    <canvas
-      ref={ref}
-      width={192}
-      height={192}
+    <div
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[90] h-[110vh] w-[110vw] opacity-[0.028] [image-rendering:pixelated]"
+      className="pointer-events-none fixed inset-0 z-[90] opacity-[0.028]"
+      style={{ backgroundImage: "url(/grain.png)", backgroundSize: "192px 192px" }}
     />
   )
 }
@@ -210,15 +189,6 @@ export function Hud() {
 const WIN = { in0: 0.86, in1: 0.64, out0: 0.5, out1: 0.24 }
 const STRIPE: Record<string, string> = { "#E8452C": "#121212", "#F3EEE4": "#E8452C", "#11392C": "#F5CF57", "#F5CF57": "#121212", "#121212": "#F5CF57" }
 
-const diagIn = (p: number) => {
-  const r = 100 - 130 * p
-  return `polygon(0% ${r + 30}%, 100% ${r}%, 100% 100%, 0% 100%)`
-}
-const diagOut = (q: number) => {
-  const r = 100 - 130 * q
-  return `polygon(0% 0%, 100% 0%, 100% ${r}%, 0% ${r + 30}%)`
-}
-const NONE = "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)"
 
 export function Cuts() {
   const reduce = useReduce()
@@ -271,27 +241,48 @@ export function Cuts() {
         shown = active
         const sec = document.getElementById(SCENES[active].id)!
         const col = (sec.dataset.sun ?? "#121212").toUpperCase()
-        m.style.backgroundColor = col
-        s.style.backgroundColor = STRIPE[col] ?? "#121212"
+        const sc2 = STRIPE[col] ?? "#121212"
+        for (const [layer, c] of [[m, col], [s, sc2]] as const) for (const ch of Array.from(layer.children) as HTMLElement[]) ch.style.backgroundColor = c
         const dark = lumOf(col) < 0.2
         card.current!.style.color = dark ? "#F3EEE4" : "#121212"
         numRef.current!.textContent = `Chapter ${pad(active + 1)}`
         nameRef.current!.textContent = SCENES[active].name
       }
       const e = smooth(p)
-      let mc: string, sc: string
-      if (phase === 0) {
-        mc = active === 1 ? `circle(${(e * 140).toFixed(1)}% at 62% 52%)` : diagIn(e)
-        sc = active === 1 ? `circle(${Math.min(150, e * 140 + 8).toFixed(1)}% at 62% 52%)` : diagIn(Math.min(1, e + 0.1))
-      } else if (phase === 1) {
-        mc = diagOut(0)
-        sc = diagOut(0)
-      } else {
-        mc = diagOut(e)
-        sc = diagOut(Math.max(0, e - 0.12))
+      // transform-only wipes: a sheared panel (diagonal edge) or a scaled disc, never a clip-path repaint
+      const W = window.innerWidth
+      const H = vh
+      const diag = (layer: HTMLElement, kind: "in" | "out", q: number) => {
+        const [panel, disc] = Array.from(layer.children) as HTMLElement[]
+        disc.style.visibility = "hidden"
+        panel.style.visibility = "visible"
+        panel.style.top = kind === "in" ? "0" : "-200%"
+        const ty = ((100 - 130 * q + 30) / 100) * H
+        panel.style.transform = `matrix(1,${(-0.3 * H) / W},0,1,0,${ty.toFixed(1)})`
       }
-      m.style.clipPath = mc
-      s.style.clipPath = sc
+      const circle = (layer: HTMLElement, q: number) => {
+        const [panel, disc] = Array.from(layer.children) as HTMLElement[]
+        panel.style.visibility = "hidden"
+        disc.style.visibility = "visible"
+        const D = 2 * 1.4 * Math.sqrt((W * W + H * H) / 2)
+        disc.style.width = disc.style.height = `${D.toFixed(0)}px`
+        disc.style.transform = `translate3d(${(0.62 * W - D / 2).toFixed(1)}px,${(0.52 * H - D / 2).toFixed(1)}px,0) scale(${Math.max(0.0001, q).toFixed(4)})`
+      }
+      if (phase === 0) {
+        if (active === 1) {
+          circle(m, e)
+          circle(s, Math.min(150 / 140, e + 8 / 140))
+        } else {
+          diag(m, "in", e)
+          diag(s, "in", Math.min(1, e + 0.1))
+        }
+      } else if (phase === 1) {
+        diag(m, "out", 0)
+        diag(s, "out", 0)
+      } else {
+        diag(m, "out", e)
+        diag(s, "out", Math.max(0, e - 0.12))
+      }
       // title card: fades in near the end of the wipe, out as the wipe leaves; letterbox bars follow
       const op = phase === 0 ? smooth((p - 0.55) / 0.45) : phase === 1 ? 1 : 1 - smooth(p / 0.5)
       card.current!.style.opacity = String(op)
@@ -314,8 +305,14 @@ export function Cuts() {
   if (reduce) return null
   return (
     <div ref={root} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 invisible">
-      <div ref={stripe} className="absolute inset-0 will-change-[clip-path]" style={{ clipPath: NONE }} />
-      <div ref={main} className="absolute inset-0 will-change-[clip-path]" style={{ clipPath: NONE }} />
+      <div ref={stripe} className="absolute inset-0 overflow-hidden">
+        <div className="absolute left-0 top-0 h-[200%] w-full origin-top-left will-change-transform" style={{ transform: "translate3d(0,130vh,0)" }} />
+        <div className="invisible absolute left-0 top-0 origin-center rounded-full will-change-transform" />
+      </div>
+      <div ref={main} className="absolute inset-0 overflow-hidden">
+        <div className="absolute left-0 top-0 h-[200%] w-full origin-top-left will-change-transform" style={{ transform: "translate3d(0,130vh,0)" }} />
+        <div className="invisible absolute left-0 top-0 origin-center rounded-full will-change-transform" />
+      </div>
       <div ref={bars} className="absolute inset-0 opacity-0">
         <div className="absolute inset-x-0 top-0 h-[7vh] bg-[#0e0e0e]/85" />
         <div className="absolute inset-x-0 bottom-0 h-[7vh] bg-[#0e0e0e]/85" />
