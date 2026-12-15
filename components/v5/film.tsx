@@ -154,6 +154,7 @@ export function Grain() {
 export function Hud() {
   const sceneRef = useRef<HTMLSpanElement>(null)
   const tcRef = useRef<HTMLSpanElement>(null)
+  const sideRef = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     let raf = 0
     const upd = () => {
@@ -167,6 +168,7 @@ export function Hud() {
       const max = Math.max(1, document.documentElement.scrollHeight - vh)
       const sec = Math.round((Math.min(1, window.scrollY / max) * 150))
       if (sceneRef.current) sceneRef.current.textContent = `${pad(cur + 1)}/${pad(SCENES.length)}`
+      if (sideRef.current) sideRef.current.textContent = `${pad(cur + 1)}  ${SCENES[cur].name}`
       if (tcRef.current) tcRef.current.textContent = `00:${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`
     }
     const on = () => {
@@ -182,6 +184,12 @@ export function Hud() {
     }
   }, [])
   return (
+    <>
+    <div aria-hidden="true" className="pointer-events-none fixed right-4 top-1/2 z-[45] hidden -translate-y-1/2 md:block">
+      <span ref={sideRef} className="block font-mono text-[10px] font-medium uppercase tracking-[0.3em] text-[color:var(--lab)] opacity-70 [writing-mode:vertical-rl]">
+        01  Opening
+      </span>
+    </div>
     <div
       aria-hidden="true"
       className="pointer-events-none fixed bottom-3 right-3 z-[45] flex items-center gap-2 font-mono text-[10px] font-medium uppercase leading-[1.5] tracking-[0.16em] text-[color:var(--lab)] md:bottom-4 md:left-1/2 md:right-auto md:-translate-x-1/2 md:text-[10.5px]"
@@ -192,6 +200,7 @@ export function Hud() {
       <span className="opacity-60">&middot;</span>
       <span ref={tcRef} className="tabular-nums">00:00:00</span>
     </div>
+    </>
   )
 }
 
@@ -266,7 +275,7 @@ export function Cuts() {
         s.style.backgroundColor = STRIPE[col] ?? "#121212"
         const dark = lumOf(col) < 0.2
         card.current!.style.color = dark ? "#F3EEE4" : "#121212"
-        numRef.current!.textContent = `Scene ${pad(active + 1)} / ${pad(SCENES.length)}`
+        numRef.current!.textContent = `Chapter ${pad(active + 1)}`
         nameRef.current!.textContent = SCENES[active].name
       }
       const e = smooth(p)
