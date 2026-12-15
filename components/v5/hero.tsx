@@ -1,9 +1,9 @@
 "use client"
 
-import { useRef, type ReactNode } from "react"
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { animate, motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion"
 import { links, person } from "@/lib/content"
-import { FitLines, scrollToId, useMedia, useView, useReduce } from "./kit"
+import { Float, FitLines, scrollToId, useMedia, useView, useReduce } from "./kit"
 
 type Spec = {
   text: ReactNode
@@ -73,6 +73,126 @@ function StickerEl({ s, i, canDrag, progress }: { s: Spec; i: number; canDrag: b
   )
 }
 
+
+/** Tomato duotone portrait with a feathered colour lens that drifts across the face on load, then follows the cursor or finger. Transform + opacity only. */
+function RevealPortrait() {
+  const reduce = useReduce()
+  const { ready } = useView()
+  const big = useMedia("(min-width: 768px)")
+  const box = useRef<HTMLDivElement>(null)
+  const D = big ? 230 : 170
+  const cx = useMotionValue(0)
+  const cy = useMotionValue(0)
+  const sx = useSpring(cx, { stiffness: 140, damping: 20, mass: 0.7 })
+  const sy = useSpring(cy, { stiffness: 140, damping: 20, mass: 0.7 })
+  const lx = useTransform(sx, (v) => v - D / 2)
+  const ly = useTransform(sy, (v) => v - D / 2)
+  const nx = useTransform(lx, (v) => -v)
+  const ny = useTransform(ly, (v) => -v)
+  const o = useMotionValue(0)
+  const touched = useRef(false)
+  const [pw, setPw] = useState(400)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setPw(el.offsetWidth))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  // place the lens, drift once across the face, then hand over to the pointer
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    cx.jump(w * 0.3)
+    cy.jump(h * 0.36)
+    if (reduce) {
+      o.set(1)
+      cx.jump(w * 0.5)
+      cy.jump(h * 0.4)
+      sx.jump(w * 0.5)
+      sy.jump(h * 0.4)
+      return
+    }
+    if (!ready) return
+    const a1 = animate(o, 1, { duration: 0.6, delay: 0.9 })
+    const path = [
+      [0.3, 0.36],
+      [0.52, 0.3],
+      [0.74, 0.42],
+      [0.5, 0.52],
+    ]
+    let i = 0
+    let stopped = false
+    const step = () => {
+      if (stopped || touched.current) return
+      const [x, y] = path[i++ % path.length]
+      cx.set(w * x)
+      cy.set(h * y)
+      if (i < path.length + 1) timer = window.setTimeout(step, 620)
+    }
+    let timer = window.setTimeout(step, 1000)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      a1.stop()
+    }
+  }, [ready, reduce, cx, cy, sx, sy, o])
+
+  useEffect(() => {
+    if (reduce) return
+    const el = box.current
+    if (!el) return
+    const on = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      if (!r.width) return
+      const k = el.offsetWidth / r.width
+      const x = (e.clientX - r.left) * k
+      const y = (e.clientY - r.top) * k
+      // only take over while the pointer is near the portrait
+      if (x < -D || y < -D || x > el.offsetWidth + D || y > el.offsetHeight + D) return
+      touched.current = true
+      cx.set(Math.max(0, Math.min(el.offsetWidth, x)))
+      cy.set(Math.max(0, Math.min(el.offsetHeight, y)))
+      o.set(1)
+    }
+    window.addEventListener("pointermove", on, { passive: true })
+    window.addEventListener("pointerdown", on, { passive: true })
+    return () => {
+      window.removeEventListener("pointermove", on)
+      window.removeEventListener("pointerdown", on)
+    }
+  }, [reduce, cx, cy, o, D])
+
+  const mask = "radial-gradient(circle closest-side, #000 58%, transparent 100%)"
+  return (
+    <div ref={box} className="die-cut relative w-full">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/me-cut-hd.webp"
+        alt="Portrait of Mohit Kumar"
+        width={1475}
+        height={1510}
+        draggable={false}
+        className="block h-auto w-full select-none"
+        style={{ filter: "url(#duo-tomato)" }}
+      />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-full"
+        style={{ width: D, height: D, x: lx, y: ly, opacity: o, WebkitMaskImage: mask, maskImage: mask }}
+      >
+        <motion.div className="absolute left-0 top-0" style={{ x: nx, y: ny, width: pw }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/me-cut-hd.webp" alt="" draggable={false} className="block h-auto w-full select-none" style={{ filter: "saturate(1.25) contrast(1.05)" }} />
+        </motion.div>
+      </motion.div>
+    </div>
+  )
+}
+
 export function Hero() {
   const reduce = useReduce()
   const { ready } = useView()
@@ -113,15 +233,7 @@ export function Hero() {
           animate={ready || reduce ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1], delay: 0.45 }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/me-cut.png"
-            alt="Portrait of Mohit Kumar"
-            width={400}
-            height={400}
-            draggable={false}
-            className="die-cut block h-auto w-full select-none"
-          />
+          <RevealPortrait />
         </motion.div>
       </motion.div>
 
@@ -130,6 +242,9 @@ export function Hero() {
         <StickerEl key={i} s={s} i={i} canDrag={canDrag} progress={scrollYProgress} />
       ))}
 
+      <Float shape="star" color="#F5CF57" size={92} className="left-[44%] top-[12%] hidden md:block" depth={1.8} rot={12} delay={1.2} rise={90} front />
+      <Float shape="squig" color="#121212" size={120} className="right-[4%] top-[20%] hidden md:block" depth={1.2} rot={-8} delay={1.4} rise={60} />
+      <Float shape="dot" color="#F3EEE4" size={46} className="left-[8%] top-[30%] md:left-[3%] md:top-[26%]" depth={2.2} rot={0} delay={1.0} rise={50} front />
       {/* 4. CTAs + one-line context */}
       <div className="absolute inset-x-0 bottom-0 z-30 mx-auto flex max-w-[1800px] flex-col gap-4 px-[3.5vw] pb-5 sm:flex-row sm:items-end sm:justify-between sm:pb-7">
         <motion.div style={{ opacity: ctaO }}>

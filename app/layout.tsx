@@ -46,6 +46,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+            <filter id="duo-tomato" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="0.33 0.5 0.17 0 0  0.33 0.5 0.17 0 0  0.33 0.5 0.17 0 0  0 0 0 1 0" />
+              <feComponentTransfer>
+                <feFuncR type="table" tableValues="0.28 0.91 1" />
+                <feFuncG type="table" tableValues="0.04 0.27 0.78" />
+                <feFuncB type="table" tableValues="0.02 0.17 0.66" />
+              </feComponentTransfer>
+            </filter>
           </defs>
         </svg>
         {children}
