@@ -236,6 +236,58 @@ export function Wipe({ from, to }: { from: "dark" | "paper"; to: "dark" | "paper
   )
 }
 
+const HUD_SECTIONS = [
+  { id: "top", label: "Intro" },
+  { id: "work", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "also", label: "Experiments" },
+  { id: "recognition", label: "Proof" },
+  { id: "stack", label: "Stack" },
+  { id: "contact", label: "Contact" },
+]
+
+/** One HUD: section in view, scroll percentage, Dharwad local time. */
+function Hud() {
+  const [sec, setSec] = useState(0)
+  const [pct, setPct] = useState(0)
+  const [time, setTime] = useState("")
+  useEffect(() => {
+    const on = () => {
+      let cur = 0
+      HUD_SECTIONS.forEach((s, k) => {
+        const el = document.getElementById(s.id)
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.5) cur = k
+      })
+      setSec(cur)
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setPct(max > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))) : 0)
+    }
+    const clock = () =>
+      setTime(
+        new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()),
+      )
+    on()
+    clock()
+    const t = setInterval(clock, 60000)
+    window.addEventListener("scroll", on, { passive: true })
+    window.addEventListener("resize", on)
+    return () => {
+      clearInterval(t)
+      window.removeEventListener("scroll", on)
+      window.removeEventListener("resize", on)
+    }
+  }, [])
+  return (
+    <p
+      aria-hidden="true"
+      className="mx-auto h-5 max-w-[1800px] whitespace-nowrap px-5 font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-muted sm:pointer-events-none sm:absolute sm:right-8 sm:top-full sm:mx-0 sm:mt-2 sm:h-auto sm:px-0 sm:text-[11px] lg:right-12"
+      suppressHydrationWarning
+    >
+      {String(sec + 1).padStart(2, "0")} / {HUD_SECTIONS[sec].label} · {pct}% · Dharwad {time || "--:--"} IST
+    </p>
+  )
+}
+
 export function TopBar() {
   const { ready } = useView()
   const [tone, setTone] = useState<"dark" | "paper">("dark")
@@ -329,6 +381,7 @@ export function TopBar() {
           </button>
         </div>
       </div>
+      <Hud />
       <AnimatePresence>
         {open && (
           <motion.nav
