@@ -1,6 +1,5 @@
 "use client"
 
-import type { CSSProperties } from "react"
 import { motion } from "framer-motion"
 import {
   siC,
@@ -28,7 +27,7 @@ import {
   type SimpleIcon,
 } from "simple-icons"
 import { skills } from "@/lib/content"
-import { EASE_OUT, Label, MaskLines } from "./kit"
+import { Display, Label, tilt } from "./kit"
 
 // Logos from simple-icons, keyed by the skill name in lib/content.ts.
 // Skills without a logo render as a small mono text chip.
@@ -57,98 +56,84 @@ const icons: Record<string, SimpleIcon> = {
   Vercel: siVercel,
 }
 
-// Brand colour on hover. Pure black brands fall back to the section accent.
-function brandOf(icon: SimpleIcon) {
-  return icon.hex === "000000" ? "var(--accent)" : `#${icon.hex}`
+const lum = (hex: string) => {
+  const c = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)))
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 }
 
-const css = `
-.stack-mask{
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-}
-.stack-track{will-change:transform}
-.stack-row:hover .stack-track{animation-play-state:paused}
-@keyframes stack-left{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-@keyframes stack-right{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-.stack-chip{
-  display:inline-flex;align-items:center;gap:0.6rem;white-space:nowrap;
-  border:1px solid var(--line);border-radius:999px;padding:0.7rem 1.15rem;
-  font-size:15px;line-height:1;color:var(--ink);background:var(--bg);
-  transition:transform .6s var(--ease-out),color .35s ease,border-color .35s ease;
-}
-.stack-chip:hover{transform:translateY(-3px);color:var(--brand);border-color:var(--brand)}
-.stack-chip svg{flex:none;width:20px;height:20px;fill:currentColor}
-.stack-chip--text{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;border-style:dashed;color:var(--muted)}
-.stack-chip--text:hover{color:var(--ink);border-color:var(--ink)}
-@media (prefers-reduced-motion: reduce){
-  .stack-track{animation:none !important}
-  .stack-mask{overflow-x:auto}
-}
-`
-
-function Chip({ name }: { name: string }) {
-  const icon = icons[name]
-  if (!icon) {
-    return <span className="stack-chip stack-chip--text">{name}</span>
-  }
+// Round vinyl sticker: white disc with the logo in its brand colour. Very light brands (JavaScript yellow) go on an ink disc.
+function Disc({ name, icon, i }: { name: string; icon: SimpleIcon; i: number }) {
+  const light = lum(icon.hex) > 0.4
+  const brand = icon.hex === "000000" ? "#121212" : `#${icon.hex}`
+  const r = tilt(i + name.length, 2.4)
   return (
-    <span className="stack-chip" style={{ "--brand": brandOf(icon) } as CSSProperties}>
-      <svg role="img" viewBox="0 0 24 24" aria-hidden="true">
-        <path d={icon.path} />
-      </svg>
+    <motion.li
+      initial={{ opacity: 0, scale: 0.55, rotate: r * 4 }}
+      whileInView={{ opacity: 1, scale: 1, rotate: r }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ type: "spring", stiffness: 300, damping: 16, delay: (i % 8) * 0.04 }}
+      whileHover={{ y: -8, rotate: 0, scale: 1.07 }}
+      className="flex w-[84px] flex-col items-center gap-2.5 sm:w-[100px]"
+    >
+      <span
+        className={`sticker grid h-[84px] w-[84px] place-items-center rounded-full sm:h-[100px] sm:w-[100px] ${light ? "bg-vinyl" : "bg-white"}`}
+        style={{ borderWidth: 4, borderColor: light ? "#fff" : "#fff" }}
+      >
+        <svg role="img" viewBox="0 0 24 24" aria-hidden="true" className="h-[42%] w-[42%]" style={{ fill: brand }}>
+          <path d={icon.path} />
+        </svg>
+      </span>
+      <span className="text-center font-mono text-[10.5px] font-medium uppercase leading-tight tracking-[0.06em]">{name}</span>
+    </motion.li>
+  )
+}
+
+function TextSticker({ name, i }: { name: string; i: number }) {
+  const r = tilt(i + name.length, 1.6)
+  return (
+    <motion.li
+      initial={{ opacity: 0, scale: 0.6, rotate: r * 4 }}
+      whileInView={{ opacity: 1, scale: 1, rotate: r }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ type: "spring", stiffness: 300, damping: 16, delay: (i % 8) * 0.04 }}
+      whileHover={{ y: -6, rotate: 0, scale: 1.06 }}
+      className="sticker rounded-full bg-white px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-vinyl"
+    >
       {name}
-    </span>
+    </motion.li>
   )
 }
 
 export function Stack() {
   const groups = Object.entries(skills)
   return (
-    <section id="stack" data-sun="#F3EEE4" data-acc="#E8452C" className="ch-paper overflow-hidden pt-[clamp(2rem,5vw,4rem)] pb-[clamp(4rem,9vw,8rem)]">
-      <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
+    <section id="stack" data-sun="#F3EEE4" data-acc="#E8452C" className="overflow-hidden px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1500px]">
         <Label>(06) Tech stack</Label>
-        <MaskLines
-          lines={["Tools I", <i key="s" className="text-accent">ship with</i>]}
-          className="mb-14 mt-4 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.92]"
-        />
+        <div className="mb-14 mt-5">
+          <Display lines={["Tools I", "ship with"]} max="clamp(3.2rem,9.4vw,9.4rem)" />
+        </div>
         <div>
-          {groups.map(([group, items], i) => {
-            const reverse = i % 2 === 1
-            const duration = 40 + i * 6
+          {groups.map(([group, items], gi) => {
+            const withIcon = items.filter((it) => icons[it])
+            const without = items.filter((it) => !icons[it])
             return (
-              <motion.div
-                key={group}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-                transition={{ duration: 0.9, ease: EASE_OUT, delay: i * 0.08 }}
-                className="stack-row grid min-w-0 gap-6 border-t border-[var(--line)] py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:items-center lg:gap-10"
-              >
+              <div key={group} className="grid min-w-0 gap-8 border-t-[3px] border-vinyl py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:gap-12">
                 <div className="flex items-baseline justify-between gap-4 lg:block">
-                  <h3 className="font-display text-[clamp(2.6rem,5.4vw,5rem)] leading-[0.92]">{group}</h3>
-                  <span className="font-mono text-[11px] tracking-[0.16em] text-muted lg:mt-4 lg:block">
+                  <h3 className="disp text-[clamp(2.4rem,4.4vw,4.4rem)] [font-variation-settings:'wdth'_80]">{group}</h3>
+                  <span className="font-mono text-[11px] font-medium tracking-[0.14em] lg:mt-4 lg:block">
                     {String(items.length).padStart(2, "0")} tools
                   </span>
                 </div>
-                <div className="stack-mask min-w-0 overflow-hidden">
-                  <div
-                    className="stack-track flex w-max"
-                    style={{ animation: `${reverse ? "stack-right" : "stack-left"} ${duration}s linear infinite` }}
-                  >
-                    {[0, 1].map((copy) => (
-                      <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-3 pr-3">
-                        {items.map((item) => (
-                          <li key={item}>
-                            <Chip name={item} />
-                          </li>
-                        ))}
-                      </ul>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
+                <ul className="flex flex-wrap items-start gap-x-4 gap-y-6 sm:gap-x-6">
+                  {withIcon.map((it, k) => (
+                    <Disc key={it} name={it} icon={icons[it]} i={k + gi} />
+                  ))}
+                  {without.map((it, k) => (
+                    <TextSticker key={it} name={it} i={k + gi} />
+                  ))}
+                </ul>
+              </div>
             )
           })}
         </div>

@@ -3,34 +3,7 @@
 import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { links, person, profiles } from "@/lib/content"
-import { EASE_OUT, Label, Magnetic, Roll, RollLink, scrollToId } from "./kit"
-
-function EmailLine() {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(links.email)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch {}
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <a href={`mailto:${links.email}`} data-cursor="Open" className="roll-host inline-block font-mono text-[14px] tracking-[0.02em]">
-        <Roll>{links.email}</Roll>
-      </a>
-      <button
-        type="button"
-        onClick={copy}
-        data-cursor="hover"
-        aria-label={copied ? "Email copied" : "Copy email address"}
-        className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors duration-300 hover:text-[var(--ink)]"
-      >
-        {copied ? <span className="text-accent">Copied</span> : "Copy"}
-      </button>
-    </div>
-  )
-}
+import { FitLines, Label, Roll, scrollToId, tilt, useMedia, useReduce } from "./kit"
 
 function Clock() {
   const [t, setT] = useState("")
@@ -48,108 +21,126 @@ function Clock() {
   )
 }
 
-export function Contact() {
-  const line = (children: React.ReactNode, i: number) => (
-    <span className="block overflow-hidden pb-[0.12em]">
-      <motion.span
-        className="flex items-center gap-[0.18em]"
-        initial={{ y: "110%" }}
-        whileInView={{ y: 0 }}
-        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-        transition={{ duration: 1.2, ease: EASE_OUT, delay: i * 0.1 }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  )
+function Big({
+  href,
+  external = true,
+  tone,
+  label,
+  word,
+  sub,
+  i,
+  children,
+}: {
+  href: string
+  external?: boolean
+  tone: string
+  label: string
+  word: string
+  sub?: string
+  i: number
+  children?: React.ReactNode
+}) {
+  const reduce = useReduce()
+  const r = tilt(i, 0.7)
   return (
-    <section id="contact" data-sun="#121212" data-acc="#F5CF57" className="ch-dark relative overflow-hidden px-5 pb-8 pt-[clamp(0.5rem,1vw,1rem)] sm:px-8 lg:px-12">
+    <motion.div
+      className="relative"
+      initial={{ opacity: 0, y: 50, rotate: r * 4, scale: 0.92 }}
+      whileInView={{ opacity: 1, y: 0, rotate: r, scale: 1 }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ type: "spring", stiffness: 180, damping: 18, delay: i * 0.08 }}
+      whileHover={{ y: -8, rotate: 0, scale: 1.03 }}
+    >
+      <a
+        href={href}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className={`sticker flex h-[158px] flex-col justify-between rounded-[22px] p-4 sm:h-[190px] sm:p-6 ${tone}`}
+      >
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em]">{label}</span>
+        <span>
+          <span className="disp block text-[clamp(1.7rem,2.9vw,2.9rem)] [font-variation-settings:'wdth'_84]">
+            {word} <span aria-hidden="true">↗</span>
+          </span>
+          {sub && <span className="mt-1 block break-all font-mono text-[11px] font-medium tracking-[0.02em] sm:text-[12.5px]">{sub}</span>}
+        </span>
+      </a>
+      {children}
+    </motion.div>
+  )
+}
+
+export function Contact() {
+  const [copied, setCopied] = useState(false)
+  const narrow = useMedia("(max-width: 767px)")
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(links.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    } catch {}
+  }
+  return (
+    <section id="contact" data-sun="#121212" data-acc="#F5CF57" className="relative overflow-hidden px-4 pb-8 pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1800px]">
         <Label>(07) Contact</Label>
-        <div className="relative mt-8">
-          <h2 className="font-display text-[clamp(3.6rem,13.5vw,15rem)] leading-[0.86] tracking-[-0.02em]">
-            {line(
-              <>
-                Let&rsquo;s{" "}
-                <span
-                  className="relative -mt-[0.02em] inline-block h-[0.62em] w-[1.1em] shrink-0 overflow-hidden rounded-full bg-[#1b1b20] align-middle"
-                  aria-hidden="true"
+        <div className="mt-6">
+          <FitLines
+            as="h2"
+            lines={narrow ? ["Let’s", "build"] : ["Let’s build"]}
+            className="text-[color:var(--fg)]"
+            heightBudget={() => (narrow ? 330 : 270)}
+          />
+        </div>
+        <p className="mt-8 max-w-md text-[17.5px] leading-snug">
+          Open to internships for 2027. Email or LinkedIn both work; LinkedIn is usually the fastest.
+        </p>
+
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <Big i={0} href={`mailto:${links.email}`} external={false} tone="bg-tomato text-vinyl" label="Email" word="Say hi" sub={links.email}>
+            <button
+              type="button"
+              onClick={copy}
+              aria-label={copied ? "Email copied" : "Copy email address"}
+              className="absolute -right-2 -top-3 z-10 inline-flex h-11 items-center rounded-full border-[3px] border-white bg-vinyl px-4 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-cream shadow-[0_6px_12px_-6px_rgb(0_0_0/0.6)] transition-transform duration-300 [transition-timing-function:var(--ease-out)] hover:-rotate-3 hover:scale-105"
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </Big>
+          <Big i={1} href={links.linkedin} tone="bg-butter text-vinyl" label="LinkedIn" word="Message me" />
+          <Big i={2} href={links.github} tone="bg-cream text-vinyl" label="GitHub" word="Read code" />
+          <Big i={3} href={links.resume} tone="bg-forest text-cream" label="Resume · PDF" word="Resume" />
+        </div>
+
+        <div className="mt-[clamp(4.5rem,9vw,8rem)]">
+          <Label className="mb-4">Coding profiles</Label>
+          <ul className="border-t-2 border-[color:var(--line)]">
+            {profiles.map((p) => (
+              <li key={p.site} className="border-b-2 border-[color:var(--line)]">
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="roll-host flex min-h-14 items-baseline justify-between gap-4 py-4 transition-transform duration-500 [transition-timing-function:var(--ease-out)] hover:translate-x-2"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/me.jpg" alt="" className="h-full w-full object-cover" />
-                </span>
-                <span className="italic text-accent">work</span>
-              </>,
-              0,
-            )}
-            {line("together", 1)}
-          </h2>
-
-          <div className="mt-10 flex justify-end lg:absolute lg:bottom-4 lg:right-[4%] lg:mt-0">
-            <Magnetic strength={0.3}>
-              <a
-                href={`mailto:${links.email}`}
-                data-cursor="hover"
-                className="group relative grid h-[148px] w-[148px] place-items-center overflow-hidden rounded-full bg-accent text-[#0e0e10] sm:h-[190px] sm:w-[190px]"
-              >
-                <span className="absolute inset-0 translate-y-full rounded-full bg-[#f1eee8] transition-transform duration-500 [transition-timing-function:var(--ease-out)] group-hover:translate-y-0" />
-                <span className="relative text-center font-mono text-[11px] uppercase leading-[1.5] tracking-[0.16em]">
-                  Get in touch
-                  <br />
-                  <span aria-hidden="true" className="font-display text-3xl normal-case leading-none tracking-normal">
-                    ↗
+                  <span className="disp text-[clamp(1.7rem,3vw,2.8rem)] [font-variation-settings:'wdth'_82]">
+                    <Roll>{p.site}</Roll>
                   </span>
-                </span>
-              </a>
-            </Magnetic>
-          </div>
+                  <span className="flex gap-6 font-mono text-[11px] font-medium uppercase tracking-[0.1em]">
+                    <span className="hidden text-muted sm:inline">{p.handle}</span>
+                    <span className="text-[color:var(--accent)]">{p.stat}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="mt-[clamp(4rem,9vw,8rem)] grid gap-12 border-t border-[var(--line)] pt-10 md:grid-cols-[1fr_1.4fr]">
-          <div className="space-y-6">
-            <Label>Say hello</Label>
-            <div className="flex flex-col gap-2 font-display text-[clamp(2rem,3.4vw,3.2rem)] leading-[1.05]">
-              <RollLink href={links.linkedin}>LinkedIn</RollLink>
-              <RollLink href={links.github}>GitHub</RollLink>
-              <RollLink href={links.resume}>Resume (PDF) ↗</RollLink>
-            </div>
-            <EmailLine />
-            <p className="max-w-xs text-[14px] leading-snug text-muted">
-              Open to internships for 2027. LinkedIn is the fastest way to reach me.
-            </p>
-          </div>
-          <div>
-            <Label className="mb-4">Coding profiles</Label>
-            <ul className="border-t border-[var(--line)]">
-              {profiles.map((p) => (
-                <li key={p.site} className="border-b border-[var(--line)]">
-                  <a
-                    href={p.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="hover"
-                    className="roll-host flex items-baseline justify-between gap-4 py-3.5"
-                  >
-                    <span className="font-display text-2xl leading-none">
-                      <Roll>{p.site}</Roll>
-                    </span>
-                    <span className="flex gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-                      <span className="hidden sm:inline">{p.handle}</span>
-                      <span className="text-accent">{p.stat}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <footer className="mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+        <footer className="mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em]">
           <span>
             {person.location} · <Clock />
           </span>
           <span>&copy; {new Date().getFullYear()} {person.name}</span>
-          <button type="button" onClick={() => scrollToId("top")} data-cursor="hover" className="roll-host uppercase tracking-[0.16em]">
+          <button type="button" onClick={() => scrollToId("top")} className="roll-host inline-flex min-h-11 items-center uppercase tracking-[0.12em]">
             <Roll>Back to top ↑</Roll>
           </button>
         </footer>
