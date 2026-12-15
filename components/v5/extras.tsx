@@ -56,7 +56,7 @@ const PATHS: Record<Kind, { d: string; box: string; vb: string; ar: string }> = 
 }
 
 /** Wraps content and draws a hand-drawn doodle over it as it scrolls into view (stroke-dashoffset, scroll-driven). */
-export function Draw({ kind, color = "#E8452C", children, className = "" }: { kind: Kind; color?: string; children: ReactNode; className?: string }) {
+export function Draw({ kind, color = "#E8452C", children, className = "", box }: { kind: Kind; color?: string; children: ReactNode; className?: string; box?: string }) {
   const reduce = useReduce()
   const ref = useRef<HTMLSpanElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "start 0.45"] })
@@ -65,7 +65,7 @@ export function Draw({ kind, color = "#E8452C", children, className = "" }: { ki
   return (
     <span ref={ref} className={`relative inline-block ${className}`}>
       {children}
-      <svg aria-hidden="true" viewBox={P.vb} preserveAspectRatio={P.ar} className={`pointer-events-none absolute z-10 overflow-visible ${P.box}`} fill="none">
+      <svg aria-hidden="true" viewBox={P.vb} preserveAspectRatio={P.ar} className={`pointer-events-none absolute z-10 overflow-visible ${box ?? P.box}`} fill="none">
         <motion.path
           d={P.d}
           pathLength={1}
@@ -100,7 +100,7 @@ export function SlapStickers() {
   const [items, setItems] = useState<Slap[]>([])
   const n = useRef(0)
   useEffect(() => {
-    const SKIP = "a,button,input,textarea,select,summary,label,img,svg,video,canvas,h1,h2,h3,h4,p,li,dt,dd,dl,span,em,strong,[role],[data-no-slap]"
+    const SKIP = "a,button,input,textarea,select,summary,label,canvas,.crt,.sticker,[role=button],[data-no-slap]"
     const on = (e: MouseEvent) => {
       const t = e.target as HTMLElement | null
       if (!t || e.button !== 0 || t.closest(SKIP)) return

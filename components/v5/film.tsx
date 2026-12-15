@@ -201,11 +201,13 @@ export function Cuts() {
   const root = useRef<HTMLDivElement>(null)
   const peelShade = useRef<HTMLDivElement>(null)
   const curl = useRef<HTMLDivElement>(null)
+  const curlBack = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (reduce) return
     let raf = 0
     let shown = -1
+    let peeled = -1
     const upd = () => {
       raf = 0
       const vh = window.innerHeight
@@ -244,6 +246,7 @@ export function Cuts() {
         const sec = document.getElementById(SCENES[active].id)!
         const col = (sec.dataset.sun ?? "#121212").toUpperCase()
         const sc2 = STRIPE[col] ?? "#121212"
+        curlBack.current!.style.backgroundColor = sc2
         for (const [layer, c] of [[m, col], [s, sc2]] as const) for (const ch of Array.from(layer.children) as HTMLElement[]) ch.style.backgroundColor = c
         const dark = lumOf(col) < 0.2
         card.current!.style.color = dark ? "#F3EEE4" : "#121212"
@@ -288,18 +291,25 @@ export function Cuts() {
       // title card: fades in near the end of the wipe, out as the wipe leaves; letterbox bars follow
       const op = phase === 0 ? smooth((p - 0.55) / 0.45) : phase === 1 ? 1 : 1 - smooth(p / 0.5)
       card.current!.style.opacity = String(op)
-      if (active === 2 || active === 7) {
-        // peel-on: the title card swings down from its top edge in 3D while a curled corner folds away
+      // peel-on at every cut: the title card swings down from its top edge in 3D, and a dog-ear curls away (700ms)
+      {
         const k = 1 - op
         card.current!.style.transformOrigin = "50% 0%"
         card.current!.style.transform = `perspective(1100px) translate3d(0, ${(k * 14).toFixed(1)}px, 0) rotateX(${(-k * 62).toFixed(1)}deg)`
         peelShade.current!.style.opacity = (k * 0.9).toFixed(2)
-        curl.current!.style.transform = `translate3d(0,0,0) scale(${(phase === 1 ? 0 : Math.sin(Math.PI * e) * 1.1).toFixed(3)})`
-      } else {
-        card.current!.style.transformOrigin = ""
-        card.current!.style.transform = `translate3d(0, ${((1 - op) * 14).toFixed(1)}px, 0)`
-        peelShade.current!.style.opacity = "0"
-        curl.current!.style.transform = "scale(0)"
+        if (phase >= 1 && peeled !== active) {
+          peeled = active
+          curl.current!.animate(
+            [
+              { transform: "scale(0) rotate(-6deg)", offset: 0 },
+              { transform: "scale(1) rotate(0deg)", offset: 0.3 },
+              { transform: "scale(1) rotate(0deg)", offset: 0.58 },
+              { transform: "scale(0) rotate(-6deg)", offset: 1 },
+            ],
+            { duration: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          )
+        }
+        if (phase === 0 && peeled === active) peeled = -1
       }
       bars.current!.style.opacity = String(op)
     }
@@ -332,11 +342,14 @@ export function Cuts() {
         <div className="absolute inset-x-0 bottom-0 h-[7vh] bg-[#0e0e0e]/85" />
       </div>
       <div ref={peelShade} className="absolute inset-0 opacity-0" style={{ background: "linear-gradient(to bottom, rgb(0 0 0 / 0.38), transparent 55%)" }} />
-      <div
-        ref={curl}
-        className="absolute bottom-0 right-0 h-[34vmin] w-[34vmin] origin-bottom-right will-change-transform"
-        style={{ transform: "scale(0)", background: "linear-gradient(135deg, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.05) 38%, transparent 50%), linear-gradient(315deg, transparent 0 50%, #f3eee4 50% 100%)", clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }}
-      />
+      <div ref={curl} className="absolute bottom-0 right-0 h-[150px] w-[150px] origin-bottom-right will-change-transform" style={{ transform: "scale(0)" }}>
+        {/* soft shadow the flap casts on the page */}
+        <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 0% 0%, rgb(0 0 0 / 0.38), transparent 72%)", clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", transform: "translate3d(10px, 10px, 0)" }} />
+        {/* back side of the page: the folded-over corner */}
+        <div ref={curlBack} className="absolute inset-0" style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)", backgroundColor: "#121212" }}>
+          <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgb(255 255 255 / 0.28), rgb(0 0 0 / 0.22) 70%)" }} />
+        </div>
+      </div>
       <div ref={card} className="absolute inset-0 grid place-items-center px-6 text-center opacity-0">
         <div>
           <span ref={numRef} className="block font-mono text-[11px] font-medium uppercase tracking-[0.3em]" />
