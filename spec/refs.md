@@ -36,3 +36,13 @@ Agent-Reach web search (no logins). Ideas only; nothing is copied.
     "Download CV"; a cursor flashlight on the hero (we already tried this in v6).
 13. **DEV personality portfolios** (a radio, a walk-in house, a 3D desk, a Swiss-grid UX portfolio with an
     affinity wall). Take: one playful, personal object is enough; ours is the draggable stickers.
+14. **garcy.studio** (Awwwards Site of the Day, from Instagram #portfoliowebsite captions). Take: an opening
+    "enter" moment (loader then enter, sound optional) and a draggable 3D project gallery ("Drag to explore ·
+    Scroll to continue").
+15. **slsh.studio** (Indian branding studio). Take: a quiet editorial statement headline, the project names as
+    inline links, a live local clock in the chrome; premium from restraint.
+16. **jameschugh.com** (viral portfolio). Take: one painted scene the camera "flies into" on scroll ("scroll to
+    fly in"), plus a personal, funny voice. **Applied in v8:** the hero dolly-in, where scroll flies the camera
+    into the portrait sticker.
+Also from captions: show projects in varied layouts rather than three identical cards (v8 uses a
+horizontal track with rack focus); seamless and immersive reads as premium; "minimal, interactive, a little unexpected".
