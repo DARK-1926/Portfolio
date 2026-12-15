@@ -128,7 +128,7 @@ export function Experience() {
       <div className="mx-auto max-w-[1500px]">
         <Label>(03) Experience</Label>
         <div className="mb-14 mt-5">
-          <Display lines={["Where I have", "shipped"]} max="clamp(3.2rem,9.4vw,9.4rem)" />
+          <Display fill="/work/kerala.jpg" lines={["Where I have", "shipped"]} max="clamp(3.2rem,9.4vw,9.4rem)" />
         </div>
         <div className="space-y-10 md:space-y-0">
           {items.map((it, i) => (

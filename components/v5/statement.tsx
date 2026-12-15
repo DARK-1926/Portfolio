@@ -27,7 +27,7 @@ const WORDS: Word[] = TOKENS.flatMap((tk): Word[] => ("t" in tk ? tk.t.split(" "
 function Piece({ w, i, n, p, reduce }: { w: Word; i: number; n: number; p: MotionValue<number>; reduce: boolean | null }) {
   const a = i / n
   const b = Math.min(1, a + 1.6 / n)
-  const o = useTransform(p, [a, b], [0.16, 1])
+  const o = useTransform(p, [a, b], [0.18, 1])
   const y = useTransform(p, [a, b], [8, 0])
   const s = useTransform(p, [a, b], [0.7, 1])
   if ("img" in w) {

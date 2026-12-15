@@ -55,7 +55,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     speed.set(Math.min(1, v / 2600))
   })
   const kin = useSpring(speed, { stiffness: 140, damping: 15, mass: 0.6 })
-  useEffect(() => setReady(true), [])
   const value = useMemo(() => ({ mode, setMode, ready, setReady, kin: reduce ? null : kin }), [mode, ready, reduce, kin])
   return (
     <MotionConfig reducedMotion="user">
@@ -82,6 +81,18 @@ export const SECTIONS = [
   { id: "also", label: "Also built" },
   { id: "recognition", label: "Recognition" },
   { id: "contact", label: "Contact" },
+]
+
+/** The film: eight scenes, in page order. */
+export const SCENES = [
+  { id: "top", name: "Opening" },
+  { id: "intro", name: "About" },
+  { id: "work", name: "Selected work" },
+  { id: "experience", name: "Experience" },
+  { id: "also", name: "Experiments" },
+  { id: "recognition", name: "Proof" },
+  { id: "stack", name: "Stack" },
+  { id: "contact", name: "End credits" },
 ]
 
 export function scrollToId(id: string) {
@@ -212,7 +223,9 @@ export function measureEm(text: string, wdth: number) {
     document.body.appendChild(probe)
   }
   probe.style.fontVariationSettings = `"wdth" ${wdth}`
-  probe.textContent = text
+  probe.innerHTML = Array.from(text)
+    .map((c) => `<span style="display:inline-block">${c === " " ? "&nbsp;" : c}</span>`)
+    .join("")
   return probe.getBoundingClientRect().width / 100
 }
 
@@ -239,12 +252,15 @@ export function Display({
   as: Tag = "h2",
   max = "clamp(3.6rem, 12.5vw, 12rem)",
   ariaLabel,
+  fill,
 }: {
   lines: string[]
   className?: string
   as?: "h1" | "h2" | "h3"
   max?: string
   ariaLabel?: string
+  /** project screenshot that fills the letters on hover (background-clip: text) */
+  fill?: string
 }) {
   const reduce = useReduce()
   const { kin } = useView()
@@ -264,7 +280,7 @@ export function Display({
       const cap = parseFloat(getComputedStyle(el).fontSize)
       const widest = Math.max(...lines.map((l) => measureEm(l.toUpperCase(), MAX_W)))
       const cw = el.parentElement ? el.parentElement.clientWidth : el.clientWidth
-      el.style.setProperty("--fs", `${Math.min(cap, (cw - 2) / widest)}px`)
+      el.style.setProperty("--fs", `${Math.min(cap, (cw - 2) / widest / 1.015)}px`)
     }
     fit()
     document.fonts?.ready.then(fit)
@@ -288,16 +304,18 @@ export function Display({
       onPointerLeave={() => hover.set(0)}
     >
       {lines.map((l, i) => (
-        <span key={l} aria-hidden="true" className="block overflow-hidden whitespace-nowrap py-[0.03em] -my-[0.03em]">
-          <motion.span
-            className="block"
-            style={reduce ? undefined : { fontVariationSettings: fvs }}
-            initial={{ y: "108%" }}
-            animate={shown ? { y: 0 } : undefined}
-            transition={{ duration: 1, delay: i * 0.09, ease: EASE_OUT }}
-          >
-            {l}
+        <span key={l} aria-hidden="true" className="relative block overflow-hidden whitespace-nowrap py-[0.03em] -my-[0.03em]">
+          <motion.span className="block" style={reduce ? undefined : { fontVariationSettings: fvs }}>
+            <Letters text={l} shown={shown || reduce} base={i * 0.1} />
           </motion.span>
+          {fill && !reduce && (
+            <motion.span
+              className="pointer-events-none absolute inset-0 block bg-cover bg-no-repeat text-transparent opacity-0 transition-opacity duration-700 [-webkit-background-clip:text] [background-clip:text] [-webkit-text-fill-color:transparent] [.disp:hover_&]:opacity-100"
+              style={{ fontVariationSettings: fvs, backgroundImage: `url(${fill})`, backgroundPosition: `50% ${20 + i * 40}%` }}
+            >
+              {l}
+            </motion.span>
+          )}
         </span>
       ))}
     </Tag>
@@ -314,6 +332,7 @@ export function FitLines({
   lineGap = 0.84,
   onFit,
   wdthRange = [62, 125],
+  lineX,
 }: {
   lines: string[]
   className?: string
@@ -323,8 +342,9 @@ export function FitLines({
   lineGap?: number
   onFit?: (fontPx: number) => void
   wdthRange?: [number, number]
+  /** optional per-line horizontal motion (scroll-driven) */
+  lineX?: MotionValue<string>[]
 }) {
-  const reduce = useReduce()
   const { ready } = useView()
   const ref = useRef<HTMLElement>(null)
   const [fit, setFit] = useState<{ fs: number; w: number[] } | null>(null)
@@ -336,8 +356,8 @@ export function FitLines({
       const target = host.clientWidth - gutter * 2
       if (target <= 0) return
       // size bounds so every line can reach `target` inside the allowed wdth range
-      const lo = Math.max(...lines.map((l) => target / measureEm(l.toUpperCase(), wdthRange[1])))
-      const hi = Math.min(...lines.map((l) => target / measureEm(l.toUpperCase(), wdthRange[0])))
+      const lo = Math.max(...lines.map((l) => (target / 1.012) / measureEm(l.toUpperCase(), wdthRange[1])))
+      const hi = Math.min(...lines.map((l) => (target / 1.012) / measureEm(l.toUpperCase(), wdthRange[0])))
       const want = heightBudget ? heightBudget(host) / (lines.length * lineGap) : hi
       const fs = Math.max(lo, Math.min(hi, want))
       const ws = lines.map((l) => {
@@ -345,7 +365,7 @@ export function FitLines({
         let b = wdthRange[1]
         for (let i = 0; i < 10; i++) {
           const m = (a + b) / 2
-          if (measureEm(l.toUpperCase(), m) * fs < target) a = m
+          if (measureEm(l.toUpperCase(), m) * fs < target / 1.004) a = m
           else b = m
         }
         return (a + b) / 2
@@ -372,19 +392,32 @@ export function FitLines({
       style={{ fontSize: fit ? fit.fs : "clamp(4rem,22vw,20rem)", lineHeight: lineGap, visibility: fit ? "visible" : "hidden" }}
     >
       {lines.map((l, i) => (
-        <span key={l} aria-hidden="true" className="block overflow-hidden py-[0.03em] -my-[0.03em]">
-          <motion.span
-            className="block"
-            style={{ fontVariationSettings: `"wdth" ${fit?.w[i] != null ? fit.w[i].toFixed(1) : 100}` }}
-            initial={{ y: "108%" }}
-            animate={ready && fit ? { y: 0 } : undefined}
-            transition={{ duration: 1.1, delay: 0.1 + i * 0.1, ease: EASE_OUT }}
-          >
-            {l}
-          </motion.span>
-        </span>
+        <motion.span key={l} aria-hidden="true" className="block overflow-hidden py-[0.03em] -my-[0.03em]" style={{ x: lineX?.[i] }}>
+          <span className="block" style={{ fontVariationSettings: `"wdth" ${fit?.w[i] != null ? fit.w[i].toFixed(1) : 100}` }}>
+            <Letters text={l} shown={!!(ready && fit)} base={0.1 + i * 0.18} step={0.07} from="-115%" dur={1.3} />
+          </span>
+        </motion.span>
       ))}
     </Tag>
+  )
+}
+
+/** Letters of a line as inline-blocks that rise from a baseline mask (soft, staggered). */
+function Letters({ text, shown, base = 0, step = 0.022, from = "112%", dur = 1.15 }: { text: string; shown: boolean; base?: number; step?: number; from?: string; dur?: number }) {
+  return (
+    <>
+      {Array.from(text).map((c, k) => (
+        <motion.span
+          key={k}
+          className="inline-block"
+          initial={{ y: from }}
+          animate={shown ? { y: 0 } : undefined}
+          transition={{ duration: dur, delay: base + k * step, ease: EASE_OUT }}
+        >
+          {c === " " ? "\u00a0" : c}
+        </motion.span>
+      ))}
+    </>
   )
 }
 
@@ -414,4 +447,42 @@ export function useMedia(q: string) {
     return () => m.removeEventListener("change", f)
   }, [q])
   return v
+}
+
+/** Slot-machine number: every digit is a column that rolls and settles on its value; other characters stay put. */
+export function SlotNumber({ value, className = "" }: { value: string; className?: string }) {
+  const reduce = useReduce()
+  const ref = useRef<HTMLSpanElement>(null)
+  const inView = useInView(ref, { once: true, margin: "0px 0px -12% 0px" })
+  const go = inView || reduce
+  let col = 0
+  return (
+    <span ref={ref} role="text" aria-label={value} className={`inline-flex ${className}`}>
+      {Array.from(value).map((c, k) => {
+        const d = /\d/.test(c) ? Number(c) : -1
+        const idx = d >= 0 ? col++ : 0
+        return (
+          <span key={k} aria-hidden="true" className="relative inline-block h-[0.9em] overflow-hidden leading-[0.9]">
+            <span className="invisible block">{c}</span>
+            {d >= 0 ? (
+              <motion.span
+                className="absolute left-0 top-0 block w-full text-center"
+                initial={{ y: "0%" }}
+                animate={go ? { y: `${(-(20 + d) / 30) * 100}%` } : undefined}
+                transition={{ duration: reduce ? 0 : 1.9 + idx * 0.25, ease: EASE_OUT }}
+              >
+                {Array.from({ length: 30 }, (_, n) => (
+                  <span key={n} className="block h-[0.9em]">
+                    {n % 10}
+                  </span>
+                ))}
+              </motion.span>
+            ) : (
+              <span className="absolute left-0 top-0">{c}</span>
+            )}
+          </span>
+        )
+      })}
+    </span>
+  )
 }
