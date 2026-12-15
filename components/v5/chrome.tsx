@@ -10,7 +10,7 @@ export function SmoothScroll() {
   const reduce = useReduce()
   useEffect(() => {
     if (reduce) return
-    const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 })
+    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 })
     window.__lenis = lenis
     const tick = (d: { timestamp: number }) => lenis.raf(d.timestamp)
     frame.update(tick, true)
