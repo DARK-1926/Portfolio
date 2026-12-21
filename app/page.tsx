@@ -9,6 +9,7 @@ import { Recognition } from "@/components/v5/recognition"
 import { Stack } from "@/components/v5/stack"
 import { ContextMenu, Cuts, Grain, Hud, Intro } from "@/components/v5/film"
 import { Magnetic, SlapStickers } from "@/components/v5/extras"
+import { InkLine } from "@/components/v5/ink"
 import { Contact } from "@/components/v5/contact"
 
 export default function Page() {
@@ -24,6 +25,7 @@ export default function Page() {
       <SlapStickers />
       <Magnetic />
       <ContextMenu />
+      <InkLine />
       <Intro />
       <main className="overflow-x-clip">
         <Hero />
