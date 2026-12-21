@@ -30,6 +30,7 @@
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-archivo), Impact, sans-serif;
   --font-mono: var(--font-jb), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
   --color-bg: var(--bg);
   --color-ink: var(--fg);
   --color-muted: var(--muted);

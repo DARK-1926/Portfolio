@@ -1,4 +1,5 @@
 "use client"
+import { Sketch, SKETCH } from "./ink"
 
 import { useRef, type RefObject } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
@@ -134,6 +135,7 @@ export function Experience() {
   const refs = [r0, r1, r2]
   return (
     <section id="experience" data-sun="#F3EEE4" data-acc="#E8452C" className="relative isolate px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <Sketch d={SKETCH.b} color="#1F3FBF" className="top-[clamp(1.5rem,4vw,3.5rem)]" />
       <Mat />
       <Float shape="squig" color="#E8452C" size={130} className="right-[4%] top-[6%] hidden md:block" depth={1.4} rot={-6} rise={90} />
       <Float shape="star" color="#11392C" size={70} className="left-[3%] top-[22%] hidden md:block" depth={2.2} rot={14} delay={0.2} rise={110} front />

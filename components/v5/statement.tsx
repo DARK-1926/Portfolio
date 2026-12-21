@@ -1,4 +1,5 @@
 "use client"
+import { Sketch, SKETCH } from "./ink"
 
 import { useRef } from "react"
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion"
@@ -59,6 +60,7 @@ export function Statement() {
   const text = WORDS.map((w) => ("t" in w ? w.t : "")).filter(Boolean).join(" ")
   return (
     <section id="intro" data-sun="#F3EEE4" data-acc="#E8452C" className="relative px-4 py-[clamp(7rem,15vw,13rem)] sm:px-8 lg:px-12">
+      <Sketch d={SKETCH.a} color="#1F3FBF" className="top-[clamp(1.5rem,4vw,3.5rem)]" />
       <Float shape="blob" color="#E8452C" size={110} className="right-[6%] top-[8%]" depth={1.6} rot={10} rise={100} />
       <Float shape="star" color="#F5CF57" size={78} className="left-[5%] bottom-[10%] hidden md:block" depth={2.2} rot={-12} delay={0.2} rise={80} front />
       <Float shape="chip" color="#11392C" text="Hello" className="right-[10%] bottom-[22%] hidden md:block" depth={1.2} rot={6} delay={0.3} rise={60} />

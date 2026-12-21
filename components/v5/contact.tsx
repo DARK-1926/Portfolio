@@ -1,4 +1,5 @@
 "use client"
+import { Sketch, SKETCH } from "./ink"
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
@@ -133,6 +134,7 @@ export function Contact() {
   }
   return (
     <section id="contact" data-sun="#121212" data-acc="#F5CF57" className="relative overflow-x-clip">
+      <Sketch d={SKETCH.c} color="#F5CF57" className="top-[clamp(1.5rem,4vw,3.5rem)]" />
       <Float shape="star" color="#F5CF57" size={100} className="right-[6%] top-[22%] hidden md:block" depth={1.8} rot={12} rise={100} />
       <Float shape="blob" color="#E8452C" size={80} className="left-[3%] top-[58%]" depth={1.4} rot={-10} delay={0.2} rise={80} />
       <Float shape="ring" color="#F3EEE4" size={60} className="right-[14%] bottom-[10%]" depth={2.4} rot={0} delay={0.3} rise={90} front />
@@ -147,7 +149,8 @@ export function Contact() {
             heightBudget={() => (narrow ? 330 : 270)}
           />
         </div>
-        <p className="mt-8 max-w-md text-[17.5px] leading-snug">
+        <p className="mt-6 -rotate-1 font-hand text-[clamp(2rem,3.4vw,3.2rem)] leading-[1.05] text-[#F5CF57]">got an idea? let&rsquo;s make it real.</p>
+        <p className="mt-6 max-w-md text-[17.5px] leading-snug">
           Open to internships for 2027. Email or LinkedIn both work; LinkedIn is usually the fastest.
         </p>
 

@@ -1,12 +1,13 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Archivo, Inter_Tight, JetBrains_Mono } from "next/font/google"
+import { Caveat, Archivo, Inter_Tight, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
 // Archivo is a variable font with a width axis (62-125); the kinetic headings drive "wdth" from scroll velocity.
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" })
 const inter = Inter_Tight({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
+const hand = Caveat({ subsets: ["latin"], weight: ["600"], variable: "--font-caveat", display: "swap" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jb", display: "swap" })
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export const viewport: Viewport = { themeColor: "#E8452C" }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${inter.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${inter.variable} ${mono.variable} ${hand.variable}`}>
       <body className="font-sans antialiased">
         {/* die-cut sticker outline: dilate the alpha, paint it white, put the artwork on top, add a soft shadow */}
         <svg aria-hidden="true" focusable="false" width="0" height="0" className="pointer-events-none absolute">

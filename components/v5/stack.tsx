@@ -1,4 +1,5 @@
 "use client"
+import { Sketch, SKETCH } from "./ink"
 
 import { motion } from "framer-motion"
 import {
@@ -109,6 +110,7 @@ export function Stack() {
   const groups = Object.entries(skills)
   return (
     <section id="stack" data-sun="#F3EEE4" data-acc="#E8452C" className="relative isolate overflow-hidden px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
+      <Sketch d={SKETCH.a} color="#1F3FBF" className="top-[clamp(1.5rem,4vw,3.5rem)]" />
       <Mat />
       <Float shape="star" color="#F5CF57" size={88} className="right-[4%] top-[5%] hidden md:block" depth={1.8} rot={10} rise={100} />
       <Float shape="blob" color="#11392C" size={76} className="left-[2%] top-[40%] hidden md:block" depth={1.4} rot={-8} delay={0.2} rise={90} />
