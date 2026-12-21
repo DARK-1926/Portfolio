@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { motion, useScroll, useTransform } from "framer-motion"
+import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion"
+import { Pen } from "./ink"
 import { ShapeEl, useReduce, type Shape } from "./kit"
 
 /* ------------------------------------------------------------------ cutting mat (static, behind a section) */
@@ -55,18 +56,35 @@ const PATHS: Record<Kind, { d: string; box: string; vb: string; ar: string }> = 
   },
 }
 
-/** Wraps content and draws a hand-drawn doodle over it as it scrolls into view (stroke-dashoffset, scroll-driven). */
+/** Wraps content; as it scrolls into view a fountain pen draws a doodle over it (circle / underline / arrow).
+ *  The pen is moved imperatively (no React state per frame) and fades out when the stroke is done. */
 export function Draw({ kind, color = "#E8452C", children, className = "", box }: { kind: Kind; color?: string; children: ReactNode; className?: string; box?: string }) {
   const reduce = useReduce()
   const ref = useRef<HTMLSpanElement>(null)
+  const path = useRef<SVGPathElement>(null)
+  const pen = useRef<HTMLSpanElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "start 0.45"] })
   const off = useTransform(scrollYProgress, [0, 1], [1, 0])
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const el = path.current, host = ref.current, pn = pen.current
+    if (!el || !host || !pn || reduce) return
+    const on = v > 0.01 && v < 0.99
+    pn.style.opacity = on ? "1" : "0"
+    if (!on) return
+    const pt = el.getPointAtLength(v * el.getTotalLength())
+    const m = el.getScreenCTM()
+    if (!m) return
+    const sp = new DOMPoint(pt.x, pt.y).matrixTransform(m)
+    const r = host.getBoundingClientRect()
+    pn.style.transform = `translate3d(${sp.x - r.left}px, ${sp.y - r.top}px, 0)`
+  })
   const P = PATHS[kind]
   return (
     <span ref={ref} className={`relative inline-block ${className}`}>
       {children}
       <svg aria-hidden="true" viewBox={P.vb} preserveAspectRatio={P.ar} className={`pointer-events-none absolute z-10 overflow-visible ${box ?? P.box}`} fill="none">
         <motion.path
+          ref={path}
           d={P.d}
           pathLength={1}
           stroke={color}
@@ -77,6 +95,13 @@ export function Draw({ kind, color = "#E8452C", children, className = "", box }:
           style={{ strokeDasharray: 1, strokeDashoffset: reduce ? 0 : off }}
         />
       </svg>
+      {!reduce && (
+        <span ref={pen} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-20 opacity-0 transition-opacity duration-200">
+          <span className="block origin-bottom-left -translate-y-full scale-[0.5] md:scale-[0.8]">
+            <Pen />
+          </span>
+        </span>
+      )}
     </span>
   )
 }

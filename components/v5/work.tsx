@@ -5,6 +5,7 @@ import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { alsoBuilt, featured } from "@/lib/content";
 import { CaseStudy, type CaseItem } from "./case-study";
 import { Display, EASE_OUT, Float, Label, ptr, tilt, useReduce } from "./kit";
+import { Draw } from "./extras";
 
 const mh = alsoBuilt.find((a) => a.title === "DevRhythm")!;
 const devrhythm: CaseItem = {
@@ -125,7 +126,7 @@ export function Work() {
             <div className="mt-4">
               <Display lines={["Pick a", "channel"]} max="clamp(3.2rem,9vw,9rem)" fill="/work/jobmatch.jpg" />
             </div>
-            <p className="mt-3 -rotate-2 font-hand text-[clamp(1.6rem,2.6vw,2.4rem)] leading-none text-[#1F3FBF]">the ones I&rsquo;m proudest of &darr;</p>
+            <p className="mt-3 -rotate-2 font-hand text-[clamp(1.6rem,2.6vw,2.4rem)] leading-none text-[#F5CF57]"><Draw kind="underline" color="#F5CF57">the ones I&rsquo;m proudest of</Draw> &darr;</p>
           </div>
           <Label className="hidden shrink-0 pb-2 sm:block">{caseItems.length} projects · point to power on, click to tune in</Label>
         </div>

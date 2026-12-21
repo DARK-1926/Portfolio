@@ -16,7 +16,7 @@ export const SKETCH = {
   c: "M40 40 C 140 30, 180 100, 280 90 S 420 40, 500 60 C 560 75, 560 120, 520 118 C 480 116, 490 70, 540 80 C 640 100, 700 40, 800 60 C 840 68, 850 40, 880 38 C 905 36, 915 62, 890 85 L 880 100 L 870 85 C 845 62, 855 36, 880 38",
 }
 
-function Pen() {
+export function Pen() {
   // detailed fountain pen, tip at (0,0) of its own box (bottom-left), tilted like it's in a hand
   return (
     <svg width="120" height="120" viewBox="0 0 120 120" className="drop-shadow-[6px_10px_6px_rgba(0,0,0,0.28)]">

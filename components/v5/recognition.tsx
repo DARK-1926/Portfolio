@@ -1,5 +1,4 @@
 "use client"
-import { Sketch, SKETCH } from "./ink"
 
 import { motion } from "framer-motion"
 import { recognition } from "@/lib/content"
@@ -10,7 +9,6 @@ import { Display, Label, SlotNumber, tilt, Float } from "./kit"
 export function Recognition() {
   return (
     <section id="recognition" data-sun="#F5CF57" data-acc="#121212" className="relative px-4 pb-[clamp(7rem,14vw,12rem)] pt-[clamp(7rem,14vw,12rem)] sm:px-8 lg:px-12">
-      <Sketch d={SKETCH.b} color="#121212" className="top-[clamp(1.5rem,4vw,3.5rem)]" />
       <Float shape="blob" color="#E8452C" size={100} className="right-[4%] top-[6%]" depth={1.6} rot={8} rise={100} />
       <Float shape="star" color="#121212" size={74} className="left-[4%] bottom-[10%] hidden md:block" depth={2.2} rot={-12} delay={0.2} rise={90} front />
       <Float shape="ring" color="#F3EEE4" size={70} className="right-[12%] bottom-[12%] hidden md:block" depth={2.6} rot={0} delay={0.3} rise={120} front />
