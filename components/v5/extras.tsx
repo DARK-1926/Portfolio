@@ -65,18 +65,39 @@ export function Draw({ kind, color = "#E8452C", children, className = "", box }:
   const pen = useRef<HTMLSpanElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "start 0.45"] })
   const off = useTransform(scrollYProgress, [0, 1], [1, 0])
+  // Pen positions are sampled once (and on resize) relative to the host, then just looked up per frame,
+  // so scrolling never forces a layout read.
+  const pts = useRef<Float32Array | null>(null)
+  useEffect(() => {
+    const clear = () => { pts.current = null }
+    window.addEventListener("resize", clear)
+    return () => window.removeEventListener("resize", clear)
+  }, [])
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const el = path.current, host = ref.current, pn = pen.current
     if (!el || !host || !pn || reduce) return
     const on = v > 0.01 && v < 0.99
     pn.style.opacity = on ? "1" : "0"
     if (!on) return
-    const pt = el.getPointAtLength(v * el.getTotalLength())
-    const m = el.getScreenCTM()
-    if (!m) return
-    const sp = new DOMPoint(pt.x, pt.y).matrixTransform(m)
-    const r = host.getBoundingClientRect()
-    pn.style.transform = `translate3d(${sp.x - r.left}px, ${sp.y - r.top}px, 0)`
+    if (!pts.current) {
+      const m = el.getScreenCTM()
+      if (!m) return
+      const r = host.getBoundingClientRect()
+      const L = el.getTotalLength()
+      const a = new Float32Array(66)
+      for (let i = 0; i <= 32; i++) {
+        const q = el.getPointAtLength((i / 32) * L)
+        const sp = new DOMPoint(q.x, q.y).matrixTransform(m)
+        a[i * 2] = sp.x - r.left
+        a[i * 2 + 1] = sp.y - r.top
+      }
+      pts.current = a
+    }
+    const a = pts.current
+    const f = v * 32, i = Math.min(31, Math.floor(f)), t = f - i
+    const x = a[i * 2] + (a[i * 2 + 2] - a[i * 2]) * t
+    const y = a[i * 2 + 1] + (a[i * 2 + 3] - a[i * 2 + 1]) * t
+    pn.style.transform = `translate3d(${x}px, ${y}px, 0)`
   })
   const P = PATHS[kind]
   return (
